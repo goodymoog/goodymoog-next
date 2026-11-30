@@ -109,7 +109,7 @@
   (function () {
     'use strict';
     // Godot fills these two placeholders on export. This is a Custom HTML Shell.
-    const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":69163964,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+    const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":69742208,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
     const loader = document.getElementById('balladur-loader');
     const video = document.getElementById('chase');
     const message = document.getElementById('load-message');
@@ -121,11 +121,38 @@
     let downloading = false;
     let lastProgressAt = startedAt;
 
-    video.addEventListener('error', function () { loader.classList.add('video-failed'); }, true);
-    const playback = video.play();
-    if (playback && typeof playback.catch === 'function') {
-      playback.catch(function () { /* The poster stays available. */ });
+    // Preserve the original chase and keep it playing until the splash leaves.
+    let chaseFailed = false;
+    let chasePending = false;
+    function resumeChase() {
+      if (finished || chaseFailed || document.hidden || chasePending) return;
+      video.loop = true;
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
+      if (video.ended) { try { video.currentTime = 0; } catch (_) {} }
+      if (!video.paused && !video.ended) return;
+      chasePending = true;
+      try {
+        Promise.resolve(video.play()).catch(function () { /* Retry on user gesture. */ }).finally(function () { chasePending = false; });
+      } catch (_) { chasePending = false; }
     }
+    video.addEventListener('error', function () { chaseFailed = true; loader.classList.add('video-failed'); }, true);
+    video.addEventListener('ended', resumeChase);
+    video.addEventListener('canplay', resumeChase);
+    video.addEventListener('pause', resumeChase);
+    document.addEventListener('visibilitychange', resumeChase);
+    document.addEventListener('pointerdown', resumeChase);
+    document.addEventListener('keydown', resumeChase);
+    const chaseWatchdog = setInterval(resumeChase, 1000);
+    function stopChase() {
+      clearInterval(chaseWatchdog);
+      document.removeEventListener('visibilitychange', resumeChase);
+      document.removeEventListener('pointerdown', resumeChase);
+      document.removeEventListener('keydown', resumeChase);
+      video.pause();
+    }
+    resumeChase();
     // Don't claim the download is advancing if Godot is busy compiling.
     const check = setInterval(function () {
       if (finished) { clearInterval(check); return; }
@@ -154,6 +181,7 @@
 
     function onError(e) {
       finished = true;
+      stopChase();
       clearInterval(check);
       console.error('Cicadas in Balladur failed to start:', e);
       loader.classList.add('failed');
@@ -176,8 +204,8 @@
       loader.classList.add('determinate');
       fill.style.width = '100%';
       message.textContent = 'Ready';
-      video.pause();
       setTimeout(function () {
+        stopChase();
         loader.classList.add('leaving');
         setTimeout(function () { loader.remove(); }, 300);
       }, Math.max(0, 500 - (performance.now() - startedAt)));
