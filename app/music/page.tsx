@@ -1,3 +1,4 @@
+import ReleaseMeta from "./ReleaseMeta";
 import SpinningAlbumVideo from "./SpinningAlbumVideo";
 import styles from "./music.module.css";
 export const metadata = {
@@ -45,10 +46,13 @@ export default function Home() {
           <div className="main-content">
             <section className={styles.release} aria-labelledby="release-2026-08">
               <div className={styles.intro}>
-              <h2 id="release-2026-08" className={styles.releaseHeading}>
+              <div className={styles.releaseHeader}>
+                <h2 id="release-2026-08" className={styles.releaseHeading}>
                 <span>Warp Drive</span>
                 <time dateTime="2026-08">Aug 2026</time>
               </h2>
+                <ReleaseMeta genre="Hip-Hop" tracks={["Distorted Silence", "MR. FAKE"]} />
+              </div>
             <div className={styles.mobileArtwork}><SpinningAlbumVideo /></div>
             <div className="album-box">
               <p>
@@ -72,10 +76,13 @@ export default function Home() {
 
             <section className={styles.release} aria-labelledby="release-2025-06">
               <div className={styles.intro}>
-              <h2 id="release-2025-06" className={styles.releaseHeading}>
+              <div className={styles.releaseHeader}>
+                <h2 id="release-2025-06" className={styles.releaseHeading}>
                 <span>Sickwiththeflow</span>
                 <time dateTime="2025-06">Jun 2025</time>
               </h2>
+                <ReleaseMeta genre="Electronic Rap" tracks={["Stakeout", "Dispatcher", "Alive", "Sickwiththeflow", "Mosquitos", "Wasted", "i can fly"]} />
+              </div>
             <div className="album-box">
               <p>
                 <i>Sickwiththeflow</i> is a raw and unfiltered account of all the
@@ -102,10 +109,13 @@ export default function Home() {
 
             <section className={styles.release} aria-labelledby="release-2024-11">
               <div className={styles.intro}>
-              <h2 id="release-2024-11" className={styles.releaseHeading}>
+              <div className={styles.releaseHeader}>
+                <h2 id="release-2024-11" className={styles.releaseHeading}>
                 <span>New Mexico II</span>
                 <time dateTime="2024-11">Nov 2024</time>
               </h2>
+                <ReleaseMeta genre="Ambient" tracks={["Dusty Gin", "Santa Fe", "Galactic Dreams", "Golden Hills", "Mojave Green", "Pinyon Jay", "Pasadena", "Mexican Fox", "Introspection"]} />
+              </div>
             <div className="album-box">
               <p>
                 Searching for meditative music to help me study, I created
@@ -253,7 +263,7 @@ export default function Home() {
                   rel="noreferrer"
                   style={{ color: "#D4AF37" }}
                 >
-                  Cicadas in Balladur
+                  Balladur
                 </a>
               </li>
               <li><a href="/radio">Radio</a></li>

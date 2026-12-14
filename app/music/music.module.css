@@ -68,7 +68,7 @@
   .root .mobileArtwork { display: none; }
   .root :global(.album-box) {
     display: block; margin: 0; padding: 12px 16px; width: auto; max-width: none;
-    border: 0; border-radius: 0; background: #f4f5f6; box-shadow: none;
+    border: 0; border-radius: 12px; background: #f4f5f6; box-shadow: none;
   }
   .root :global(.album-box) p {
     margin: 0; padding: 0; font: 400 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
@@ -163,7 +163,7 @@
   .root .release h2.releaseHeading { display: block; margin: 0 0 14px; padding: 0; border: 0; font: 400 26px/1.28 Georgia, "Times New Roman", serif; letter-spacing: normal; color: #161616; overflow-wrap: anywhere; }
   .root .releaseHeading time { display: block; margin-top: 5px; opacity: 1; font: 400 15px/1.45 Georgia, "Times New Roman", serif; color: #737373; letter-spacing: normal; }
   .root .mobileArtwork { display: none; }
-  .root :global(.album-box) { display: block; width: 100%; max-width: none; margin: 0; padding: 12px 14px; border: 0; border-radius: 0; background: #f4f5f6; box-shadow: none; }
+  .root :global(.album-box) { display: block; width: 100%; max-width: none; margin: 0; padding: 12px 14px; border: 0; border-radius: 12px; background: #f4f5f6; box-shadow: none; }
   .root :global(.album-box) p { margin: 0; padding: 0; color: #202122; font: 400 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
   .root :global(.video-row) { display: flex; flex-direction: column; align-items: stretch; gap: 0; width: 100%; margin: 0; padding: 0; }
   .root :global(.video-row) iframe { display: block; width: 100%; min-width: 0; max-width: 100%; height: auto; max-height: none; aspect-ratio: 16 / 9; margin: 0 0 9px; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: #141414; }
@@ -186,4 +186,95 @@
   .root :global(.sidebar-list) a { display: inline-block; padding: 5px 0; font-weight: 400; overflow-wrap: anywhere; }
   .root :global(.main-content) > h2 { margin: 0 0 14px; padding: 19px 0 0; border: 0; border-top: 1px solid #bdc3c9; font: 400 26px/1.28 Georgia, "Times New Roman", serif; }
   .root :global(.references) { column-count: 1; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; margin-bottom: 0; }
+}
+
+
+/* Release metadata previews */
+.root .release .releaseHeader h2.releaseHeading { margin-bottom: 0; }
+.releaseHeader { min-width: 0; }
+.releaseMeta {
+  margin-top: 12px;
+  color: #72777d;
+  font: 400 13px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+.releaseLinks { position: relative; display: inline-flex; align-items: center; gap: 7px; margin-top: 3px; }
+.releaseLinkItem { display: inline-flex; align-items: center; gap: 7px; }
+.root .releaseLinks button {
+  appearance: none; background: transparent; border: 0; border-radius: 0;
+  box-shadow: none; padding: 0; margin: 0; font: inherit; color: #3366cc; cursor: pointer;
+}
+.root .releaseLinks button:hover, .root .releaseLinks button:focus-visible { text-decoration: underline; }
+.releasePreview {
+  position: absolute; top: 100%; left: 0; z-index: 30;
+  width: 270px; max-width: calc(100vw - 48px); padding-top: 8px;
+  color: #202122; box-sizing: border-box;
+}
+.previewBody {
+  position: relative; padding: 12px 14px; background: #fff;
+  border: 1px solid #a2a9b1; border-radius: 2px; box-shadow: 0 3px 10px rgba(0,0,0,.12);
+}
+.previewBody::before {
+  content: ""; position: absolute; top: -6px; left: 18px; width: 10px; height: 10px;
+  background: #fff; border-top: 1px solid #a2a9b1; border-left: 1px solid #a2a9b1;
+  transform: rotate(45deg);
+}
+.releasePreview[data-panel="tracklist"] .previewBody::before { left: 76px; }
+.previewHeading { font-weight: 600; padding-bottom: 7px; margin-bottom: 9px; border-bottom: 1px solid #c8ccd1; }
+.creditRows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; margin: 0; }
+.creditRows dt { color: #54595d; }
+.creditRows dd { margin: 0; }
+.root .previewTracks { margin: 0; padding: 0; list-style: none; }
+.root .previewTracks li { padding: 4px 0; list-style: none; }
+@media (max-width: 800px) {
+  .releaseMeta { margin-top: 10px; margin-bottom: 14px; }
+}
+
+/* Refine release metadata typography */
+.root .releaseMeta {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+
+.root .releaseLinks {
+  margin-top: 3px;
+  gap: 5px;
+}
+
+.root .releaseLinkItem {
+  gap: 5px;
+}
+
+.root .releaseLinks button {
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+
+/* Release metadata ordering */
+.root .releaseMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.root .releaseMeta > :nth-child(2) {
+  order: 3;
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+.root .releaseLinks {
+  order: 2;
+}
+
+/* Hide record label beneath release headings */
+.root .releaseMeta > :nth-child(2) {
+  display: none;
+}
+
+/* Match Balladur to other sidebar links */
+.root :global(.sidebar-list) a[href*="balladur"] {
+  color: var(--catalogue-blue, #007bff) !important;
 }
