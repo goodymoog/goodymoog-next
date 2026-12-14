@@ -144,3 +144,46 @@
   .root .profileCard p { font-size: 14px; }
   .root :global(.sidebar-list) { font-size: 15px; }
 }
+
+/* Phone and small tablet catalogue: same typography as desktop. */
+@media (max-width: 800px) {
+  .root {
+    box-sizing: border-box; width: 100%; max-width: none; margin: 0; padding: 0;
+    color: #202122; font: 400 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  }
+  .root *, .root *::before, .root *::after { box-sizing: border-box; }
+  .root a { color: #0678ef; text-decoration: none; }
+  .root a:focus-visible { outline: 2px solid #0678ef; outline-offset: 3px; }
+  .root :global(.container) { width: 100%; margin: 0; padding: 24px 20px 48px; }
+  .root :global(.content) { display: flex; flex-direction: column; align-items: stretch; gap: 28px; width: 100%; margin: 0; padding: 0; }
+  .root :global(.main-content) { display: block; min-width: 0; width: 100%; margin: 0; padding: 0; }
+  .root .release { display: block; margin: 0 0 26px; padding: 22px 0 0; border: 0; border-top: 1px solid #bdc3c9; }
+  .root .release:first-child { border-top: 0; padding-top: 0; }
+  .root .intro { display: block; margin: 0 0 18px; }
+  .root .release h2.releaseHeading { display: block; margin: 0 0 14px; padding: 0; border: 0; font: 400 26px/1.28 Georgia, "Times New Roman", serif; letter-spacing: normal; color: #161616; overflow-wrap: anywhere; }
+  .root .releaseHeading time { display: block; margin-top: 5px; opacity: 1; font: 400 15px/1.45 Georgia, "Times New Roman", serif; color: #737373; letter-spacing: normal; }
+  .root .mobileArtwork { display: none; }
+  .root :global(.album-box) { display: block; width: 100%; max-width: none; margin: 0; padding: 12px 14px; border: 0; border-radius: 0; background: #f4f5f6; box-shadow: none; }
+  .root :global(.album-box) p { margin: 0; padding: 0; color: #202122; font: 400 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+  .root :global(.video-row) { display: flex; flex-direction: column; align-items: stretch; gap: 0; width: 100%; margin: 0; padding: 0; }
+  .root :global(.video-row) iframe { display: block; width: 100%; min-width: 0; max-width: 100%; height: auto; max-height: none; aspect-ratio: 16 / 9; margin: 0 0 9px; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: #141414; }
+  .root .caption { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; line-height: 1.4; margin: 0 0 18px; padding: 0; border: 0; }
+  .root .caption:last-child { margin-bottom: 0; }
+  .root .caption a { color: #202122; overflow-wrap: anywhere; font-weight: 400; }
+  .root .caption span { color: #676d73; font-size: 12px; white-space: nowrap; }
+  .root :global(.sidebar) { display: block; width: 100%; max-width: none; margin: 0; padding: 15px; border: 1px solid #b8bfc6; border-radius: 0; background: #f5f6f7; box-shadow: none; }
+  .root .profileCard { display: block; margin: 0; padding: 0; border: 0; background: transparent; }
+  .root .profileCard > img { display: block; width: min(100%, 180px); height: auto; aspect-ratio: 1; object-fit: cover; margin: 0 0 16px; border: 1px solid #b8bfc6; border-radius: 0; }
+  .root :global(.logo-row) { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 8px; align-items: center; justify-items: center; max-width: 280px; margin: 0 0 14px; padding: 0; }
+  .root :global(.logo-row) a { display: flex; align-items: center; justify-content: center; width: 100%; height: 44px; }
+  .root :global(.logo-row) img { display: block; width: 100%; max-width: 34px; height: auto; aspect-ratio: 1; object-fit: contain; margin: 0; }
+  .root .profileCard p { margin: 0 0 5px; padding: 0; font-size: 15px; line-height: 1.55; }
+  .root .profileCard strong { color: #62676c; font-weight: 400; }
+  .root .directorySection { display: block; margin: 18px 0 0; padding: 0; }
+  .root :global(.sidebar) h3 { margin: 0 0 7px; padding: 0 0 5px; border: 0; border-bottom: 1px solid #d4d8dc; font: 400 18px/1.35 Georgia, "Times New Roman", serif; color: #303234; }
+  .root :global(.sidebar-list) { margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.6; }
+  .root :global(.sidebar-list) li { margin: 0; padding: 0; list-style: none; }
+  .root :global(.sidebar-list) a { display: inline-block; padding: 5px 0; font-weight: 400; overflow-wrap: anywhere; }
+  .root :global(.main-content) > h2 { margin: 0 0 14px; padding: 19px 0 0; border: 0; border-top: 1px solid #bdc3c9; font: 400 26px/1.28 Georgia, "Times New Roman", serif; }
+  .root :global(.references) { column-count: 1; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; margin-bottom: 0; }
+}

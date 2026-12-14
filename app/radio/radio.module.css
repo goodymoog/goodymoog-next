@@ -48,3 +48,18 @@
   .heading { flex-wrap: wrap; gap: 6px; }
   .track { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 6px; }
 }
+
+@media (max-width: 800px) {
+  .radio { padding: 24px 20px 48px; }
+  .heading { flex-wrap: wrap; column-gap: 12px; row-gap: 6px; margin-bottom: 20px; }
+  .heading h1 { letter-spacing: normal; }
+  .grid { gap: 26px; }
+  .screen { min-height: 200px; }
+  .playerFoot { align-items: center; }
+  .playerFoot button { min-height: 44px; }
+  .radio .hint { margin-top: 12px; }
+  .sectionHeading h2 { font-size: 18px; }
+  .tracks li { gap: 8px; }
+  .track { min-height: 56px; }
+  .radio .source { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+}

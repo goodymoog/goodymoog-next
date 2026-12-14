@@ -34,19 +34,9 @@ export default function NewsletterPage() {
               height="470"
               alt="Blue, coral, and black experimental Goodymoog paper collage"
             />
-            <span className="gnl-scribble" aria-hidden="true">not finished</span>
           </figure>
         </div>
         <div className="gnl-bottom">
-          <section className="gnl-maybe">
-            <h2>things that might turn up</h2>
-            <ul>
-              <li>unreleased music</li>
-              <li>photos and little projects</li>
-              <li>links to things I like</li>
-              <li>the occasional announcement</li>
-            </ul>
-          </section>
           <section className="gnl-archive">
             <h2>old emails</h2>
             {issues.length > 0 ? (
@@ -63,7 +53,6 @@ export default function NewsletterPage() {
             <p className="gnl-tiny">(this part will fill up eventually)</p>
           </section>
         </div>
-        <span className="gnl-letter" aria-hidden="true">goodymoog / mail</span>
       </div>
     </main>
   );

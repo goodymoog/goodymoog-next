@@ -336,3 +336,27 @@
     margin-top: 65px;
   }
 }
+
+@media (max-width: 800px) {
+  .wrap { padding: 24px 20px 48px; }
+  .header { margin-bottom: 24px; }
+  .header p { font-size: 14px; }
+  .products { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px; }
+  .product, .productInfo { width: 100%; min-width: 0; max-width: 360px; }
+  .imageWrap { width: 100%; max-width: 360px; height: auto; aspect-ratio: 1; }
+  .titleRow { gap: 8px; }
+  .titleRow h2 { overflow-wrap: anywhere; letter-spacing: normal; }
+  .price { font-size: 14px; }
+  .meta { font-size: 10px; flex-wrap: wrap; }
+  .specs { margin-top: 14px; font-size: 14px; }
+  .actions { margin-top: 16px; }
+  .buy { min-height: 44px; font-size: 14px; }
+  .questions { font-size: 13px; }
+  .bottom { margin-top: 36px; gap: 24px; }
+  .shipping h2 { font: 400 18px/1.35 Georgia, "Times New Roman", serif; text-transform: none; letter-spacing: normal; padding: 0 0 5px; border: 0; border-bottom: 1px solid #d4d8dc; }
+  .shipping p { font-size: 13px; }
+}
+@media (max-width: 540px) {
+  .products { grid-template-columns: minmax(0,1fr); gap: 36px; }
+  .bottom { grid-template-columns: minmax(0,1fr); }
+}

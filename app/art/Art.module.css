@@ -238,3 +238,14 @@
   .indexList a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .indexList a:focus-visible { outline: 2px solid #0678ef; outline-offset: 3px; }
 }
+
+/* Art index only; individual exhibition pages are not changed. */
+@media (max-width: 800px) {
+  .indexWrap { box-sizing: border-box; display: block; width: 100%; margin: 0; padding: 24px 20px 48px; min-height: calc(100vh - 120px); }
+  .indexInner { width: 100%; max-width: none; text-align: left; }
+  .indexInner .indexHeading { margin: 0; padding: 0; border: 0; font: 400 26px/1.28 Georgia, "Times New Roman", serif; letter-spacing: normal; color: #161616; }
+  .indexList { margin-top: 18px; padding: 0; }
+  .indexList li { margin: 0; padding: 0; }
+  .indexList a { display: flex; align-items: center; min-height: 44px; color: #0678ef; font: 400 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-decoration: none; }
+  .indexList a:focus-visible { outline: 2px solid #0678ef; outline-offset: 3px; }
+}

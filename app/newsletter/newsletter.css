@@ -82,3 +82,82 @@
 @media (min-width: 801px) and (max-width: 980px) {
   .gnl .gnl-paper, .gnl .gnl-bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 30px; }
 }
+
+/* Newsletter refinement — keep the existing artwork, form and copy. */
+@media (min-width: 801px) {
+  .gnl .gnl-paper,
+  .gnl .gnl-bottom {
+    grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+    column-gap: 64px;
+    max-width: 1000px;
+  }
+  .gnl .gnl-paper { margin-top: 24px; }
+  .gnl .gnl-intro { font: 400 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; margin-bottom: 14px; }
+  .gnl .gnl-sidecopy { margin-bottom: 24px; }
+  .gnl .gnl-bottom { margin-top: 40px; }
+  .gnl .gnl-maybe { width: 100%; max-width: 410px; }
+  .gnl .gnl-archive { width: 100%; max-width: 325px; }
+  .gnl .gnl-letter { max-width: 1000px; margin-top: 32px; }
+}
+@media (min-width: 801px) and (max-width: 1050px) {
+  .gnl .gnl-main { padding: 22px 30px 50px; }
+  .gnl .gnl-paper, .gnl .gnl-bottom {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+    column-gap: 30px;
+  }
+}
+.gnl .gnl-bottom h2 {
+  font: 400 18px/1.35 Georgia, "Times New Roman", serif;
+  color: #303234;
+  letter-spacing: normal;
+  margin: 0 0 12px;
+  padding: 0 0 5px;
+  border: 0;
+  border-bottom: 1px solid #d4d8dc;
+}
+/* Match the Goods mobile title and page gutters; leave other routes alone. */
+@media (max-width: 800px) {
+  .gnl .gnl-main { width: 100%; max-width: 1256px; padding: 24px 20px 48px; }
+  .gnl .gnl-heading {
+    margin: 0 0 20px;
+    padding: 0;
+    border: 0;
+    font: 400 26px/1.28 Georgia, "Times New Roman", serif;
+    letter-spacing: normal;
+    color: #161616;
+  }
+  .gnl .gnl-paper { display: flex; flex-direction: column; gap: 32px; }
+  .gnl .gnl-copy { width: 100%; min-width: 0; padding: 0; }
+  .gnl .gnl-intro { font-size: 17px; line-height: 1.55; max-width: 425px; letter-spacing: normal; }
+  .gnl .gnl-sidecopy { margin-bottom: 24px; }
+  .gnl .gnl-form { flex-wrap: nowrap; max-width: 385px; }
+  .gnl .gnl-form input[type="email"] { flex: 1 1 auto; min-width: 0; width: auto; font-size: 16px; height: 38px; }
+  .gnl .gnl-form button { flex: 0 0 auto; height: 38px; }
+  .gnl .gnl-cover { align-self: flex-start; width: min(85%, 310px); margin: 12px 0 0; }
+  .gnl .gnl-bottom { display: block; margin-top: 36px; padding: 0; }
+  .gnl .gnl-maybe, .gnl .gnl-archive { width: 100%; max-width: 410px; }
+  .gnl .gnl-archive { margin-top: 28px; }
+  .gnl .gnl-letter { position: static; display: block; margin-top: 32px; text-align: right; transform: none; }
+}
+
+/* Single archive section after removing the optional content list. */
+.gnl .gnl-bottom {
+  display: block;
+  padding-left: 0;
+}
+.gnl .gnl-archive {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* Phone: preserve the cleaned-up newsletter; fit the signup and artwork. */
+@media (max-width: 800px) {
+  .gnl .gnl-main { box-sizing: border-box; width: 100%; margin: 0; padding: 24px 20px 48px; }
+  .gnl .gnl-heading { margin: 0 0 20px; }
+  .gnl .gnl-intro { font-size: 16px; line-height: 1.55; margin-bottom: 12px; }
+  .gnl .gnl-sidecopy { font-size: 15px; line-height: 1.55; margin-bottom: 22px; }
+  .gnl .gnl-form input[type="email"], .gnl .gnl-form button { height: 44px; }
+  .gnl .gnl-cover { width: min(94%, 325px); max-width: 100%; margin: 12px 0 0 4px; }
+  .gnl .gnl-bottom { margin-top: 32px; }
+  .gnl .gnl-archive { margin-top: 0; }
+}
