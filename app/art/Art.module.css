@@ -191,3 +191,50 @@
   .toc{ position:relative; top:auto; }
   .grid{ grid-template-columns: 1fr; }
 }
+
+/* Art index: retain the original centered mobile layout. */
+.indexWrap {
+  background: #fff;
+  color: #111;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 23px 24px 70px;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+}
+.indexInner { max-width: 700px; width: 100%; text-align: center; }
+.indexHeading { font-size: 32px; font-weight: 500; margin-bottom: 36px; letter-spacing: -0.02em; }
+.indexList { list-style: none; padding: 0; margin: 0; }
+.indexList li { margin-bottom: 20px; }
+.indexList a { text-decoration: none; color: #111; font-size: 19px; }
+.indexList a:hover { text-decoration: underline; }
+
+/* Desktop: same heading and outer grid as Goods. */
+@media (min-width: 801px) {
+  .indexWrap {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    max-width: 1256px;
+    margin: 0 auto;
+    padding: 28px 28px 72px;
+  }
+  .indexInner { max-width: none; text-align: left; }
+  .indexInner .indexHeading {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font: 400 26px/1.28 Georgia, "Times New Roman", serif;
+    letter-spacing: normal;
+    color: #161616;
+  }
+  .indexList { margin-top: 25px; max-width: 540px; }
+  .indexList li { margin: 0; padding: 5px 0; }
+  .indexList a {
+    color: #0678ef;
+    font: 400 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    text-decoration: none;
+  }
+  .indexList a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .indexList a:focus-visible { outline: 2px solid #0678ef; outline-offset: 3px; }
+}

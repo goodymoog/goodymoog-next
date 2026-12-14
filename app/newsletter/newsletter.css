@@ -37,3 +37,48 @@
 
 /* Keyboard focus is visible without changing the normal design. */
 .gnl-form input:focus-visible, .gnl-form button:focus-visible, .gnl a:focus-visible { outline:2px solid #007cff; outline-offset:2px; }
+
+
+/* Desktop: align exactly with the Goods page; preserve the paper collage
+   and the original signup form and mobile layout. */
+@media (min-width: 801px) {
+  .gnl .gnl-main {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1256px;
+    margin: 0 auto;
+    padding: 28px 28px 72px;
+  }
+  .gnl .gnl-heading {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font: 400 26px/1.28 Georgia, "Times New Roman", serif;
+    letter-spacing: normal;
+    color: #161616;
+  }
+  .gnl .gnl-paper {
+    margin-top: 25px;
+    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+    column-gap: 70px;
+  }
+  .gnl .gnl-copy { padding-left: 0; min-width: 0; }
+  .gnl .gnl-intro { font-size: 18px; line-height: 1.5; letter-spacing: normal; margin-bottom: 16px; }
+  .gnl .gnl-sidecopy { margin-bottom: 28px; }
+  .gnl .gnl-cover { max-width: 100%; }
+  .gnl .gnl-scribble { top: auto; bottom: -38px; }
+  .gnl .gnl-bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+    gap: 70px;
+    margin-top: 58px;
+    padding-left: 0;
+  }
+  .gnl .gnl-maybe { max-width: 100%; }
+  .gnl .gnl-archive { padding-top: 0; }
+  .gnl .gnl-archive a { color: #0678ef; }
+  .gnl .gnl-letter { position: static; display: block; text-align: right; margin-top: 40px; transform: none; }
+}
+@media (min-width: 801px) and (max-width: 980px) {
+  .gnl .gnl-paper, .gnl .gnl-bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 30px; }
+}

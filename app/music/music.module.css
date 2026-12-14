@@ -55,8 +55,8 @@
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     gap: 18px; align-items: start; margin: 0 0 22px;
   }
-  .root .releaseHeading {
-    display: block; margin: 0; padding: 9px 0 0; border: 0;
+  .root .release h2.releaseHeading {
+    display: block; margin: 0; padding: 0; border: 0;
     font: 400 26px/1.28 Georgia, "Times New Roman", serif;
     letter-spacing: normal; color: #161616; overflow-wrap: break-word;
   }
@@ -137,7 +137,7 @@
   .root :global(.container) { padding: 22px 30px 50px; }
   .root :global(.content) { grid-template-columns: minmax(0, 1fr) 230px; gap: 24px; }
   .root .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: 16px; }
-  .root .releaseHeading { font-size: 25px; }
+  .root .release h2.releaseHeading { font-size: 25px; }
   .root :global(.album-box) p { font-size: 15px; }
   .root :global(.video-row) { column-gap: 12px; }
   .root .caption { flex-wrap: wrap; column-gap: 8px; row-gap: 2px; }
