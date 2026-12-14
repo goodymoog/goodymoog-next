@@ -81,14 +81,15 @@ export default function Home() {
                 <i>Sickwiththeflow</i> is a raw and unfiltered account of all the
                 things that make me sick to my stomach: toxic friends, strained
                 relationships, excessive overthinking, low self esteem but it’s
-                also about finding my rhythm in the middle of all that noise.{" "}
-                <a
+                also about finding my rhythm in the middle of all that noise.
+                {/* {" "} */}
+                {/* <a
                   href="https://www.goodymoog.com/sickwiththeflow"
                   target="_blank"
                   rel="noreferrer"
                 >
                   Read more
-                </a>
+                </a> */}
               </p>
             </div>
 
@@ -110,10 +111,11 @@ export default function Home() {
                 Searching for meditative music to help me study, I created
                 <i> New Mexico</i> as a way to re-experience the state's vivid
                 landscapes and vibrant wildlife. For me, New Mexico represents calm
-                and tranquility, feelings I’ve tried to capture throughout the album.{" "}
-                <a href="https://www.goodymoog.com/new-mexico" target="_blank" rel="noreferrer">
+                and tranquility, feelings I’ve tried to capture throughout the album.
+                {/* {" "} */}
+                {/* <a href="https://www.goodymoog.com/new-mexico" target="_blank" rel="noreferrer">
                   Read more
-                </a>
+                </a> */}
               </p>
             </div>
 
