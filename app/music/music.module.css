@@ -1,0 +1,146 @@
+/* Route-local styles. The desktop catalogue starts at 801px, matching the
+   approved prototype. The existing shared header and mobile Player XII are
+   owned by the parent layout and are deliberately not styled here. */
+.release,
+.intro,
+.mobileArtwork,
+.profileCard,
+.directorySection {
+  display: contents;
+}
+
+.releaseHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.releaseHeading time { opacity: .55; }
+.caption { display: none; }
+
+@media (min-width: 801px) {
+  .root {
+    --catalogue-ink: #202122;
+    --catalogue-blue: #0678ef;
+    --catalogue-rule: #bdc3c9;
+    --catalogue-muted: #676d73;
+    color: var(--catalogue-ink);
+    font: 400 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    width: 100%; max-width: none; margin: 0; padding: 0;
+    box-sizing: border-box;
+  }
+
+  .root *, .root *::before, .root *::after { box-sizing: border-box; }
+  .root a { color: var(--catalogue-blue); text-decoration: none; }
+  .root a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .root a:focus-visible { outline: 2px solid var(--catalogue-blue); outline-offset: 3px; }
+
+  .root :global(.container) {
+    width: 100%; max-width: 1256px; margin: 0 auto; padding: 28px 28px 64px;
+  }
+  .root :global(.content) {
+    display: grid; grid-template-columns: minmax(0, 1fr) 265px;
+    gap: 32px; align-items: start; width: 100%; margin: 0; padding: 0;
+  }
+  .root :global(.main-content) {
+    display: block; min-width: 0; width: 100%; margin: 0; padding: 0;
+  }
+
+  .root .release {
+    display: block; margin: 0 0 30px; padding: 19px 0 0;
+    border: 0; border-top: 1px solid var(--catalogue-rule);
+  }
+  .root .release:first-child { border-top: 0; padding-top: 0; }
+  .root .intro {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 18px; align-items: start; margin: 0 0 22px;
+  }
+  .root .releaseHeading {
+    display: block; margin: 0; padding: 9px 0 0; border: 0;
+    font: 400 26px/1.28 Georgia, "Times New Roman", serif;
+    letter-spacing: normal; color: #161616; overflow-wrap: break-word;
+  }
+  .root .releaseHeading time {
+    display: block; opacity: 1; margin-top: 6px;
+    font: 400 15px/1.45 Georgia, "Times New Roman", serif;
+    color: #737373; letter-spacing: normal;
+  }
+  .root .mobileArtwork { display: none; }
+  .root :global(.album-box) {
+    display: block; margin: 0; padding: 12px 16px; width: auto; max-width: none;
+    border: 0; border-radius: 0; background: #f4f5f6; box-shadow: none;
+  }
+  .root :global(.album-box) p {
+    margin: 0; padding: 0; font: 400 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    color: var(--catalogue-ink); letter-spacing: normal;
+  }
+  .root :global(.video-row) {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; row-gap: 9px;
+    width: 100%; max-width: 100%; margin: 0; padding: 0; align-items: start;
+  }
+  .root :global(.video-row) iframe {
+    grid-row: 1; display: block; width: 100%; max-width: 100%; min-width: 0; height: auto;
+    aspect-ratio: 16 / 9; margin: 0; padding: 0; border: 0;
+    border-radius: 0; box-shadow: none; background: #141414;
+  }
+  .root .caption {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    grid-row: 2; min-width: 0; margin: 0; padding: 0; border: 0; font-size: 15px; line-height: 1.4;
+  }
+  .root .caption a { overflow-wrap: anywhere; color: var(--catalogue-ink); font-weight: 400; }
+  .root .caption a:hover { color: var(--catalogue-blue); }
+  .root .caption span { font-size: 12.5px; color: var(--catalogue-muted); white-space: nowrap; }
+
+  .root :global(.sidebar) {
+    display: block; width: 100%; max-width: none; margin: 0; padding: 12px 12px 15px;
+    border: 1px solid #b8bfc6; border-radius: 0; background: #f5f6f7; box-shadow: none;
+    font-size: 16px; line-height: 1.6; color: var(--catalogue-ink);
+  }
+  .root .profileCard {
+    display: block; width: 100%; margin: 0; padding: 0;
+    border: 0; background: transparent; border-radius: 0; box-shadow: none;
+  }
+  .root .profileCard > img {
+    display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 1;
+    object-fit: cover; margin: 0; border: 1px solid #b8bfc6; border-radius: 0;
+  }
+  .root :global(.logo-row) {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+    align-items: center; justify-items: center; margin: 24px 0 18px; padding: 0;
+  }
+  .root :global(.logo-row) a { display: flex; width: 100%; height: auto; align-items: center; justify-content: center; }
+  .root :global(.logo-row) img {
+    display: block; width: 100%; max-width: 34px; height: auto; aspect-ratio: 1;
+    object-fit: contain; margin: 0; border: 0; border-radius: 0;
+  }
+  .root .profileCard p { margin: 0 0 5px; padding: 0; font-size: 16px; line-height: 1.55; }
+  .root .profileCard p:last-child { margin-bottom: 0; }
+  .root .profileCard strong { font-weight: 400; color: #62676c; }
+  .root .directorySection { display: block; margin: 18px 0 0; padding: 0; border: 0; }
+  .root :global(.sidebar) h3 {
+    font: 400 18px/1.35 Georgia, "Times New Roman", serif;
+    color: #303234; margin: 0 0 7px; padding: 0 0 5px;
+    border: 0; border-bottom: 1px solid #d4d8dc; letter-spacing: normal;
+  }
+  .root :global(.sidebar-list) { list-style: none; margin: 0; padding: 0 0 0 10px; font-size: 16px; line-height: 1.6; }
+  .root :global(.sidebar-list) li { list-style: none; margin: 0; padding: 0; }
+  .root :global(.sidebar-list) a { color: var(--catalogue-blue); font-weight: 400; }
+  .root :global(.album-box) a { color: var(--catalogue-blue); }
+  .root :global(.main-content) > h2 {
+    font: 400 26px/1.28 Georgia, "Times New Roman", serif; margin: 0 0 16px;
+    padding: 19px 0 0; border: 0; border-top: 1px solid var(--catalogue-rule);
+  }
+  .root :global(.references) { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+}
+
+@media (min-width: 801px) and (max-width: 1050px) {
+  .root :global(.container) { padding: 22px 30px 50px; }
+  .root :global(.content) { grid-template-columns: minmax(0, 1fr) 230px; gap: 24px; }
+  .root .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: 16px; }
+  .root .releaseHeading { font-size: 25px; }
+  .root :global(.album-box) p { font-size: 15px; }
+  .root :global(.video-row) { column-gap: 12px; }
+  .root .caption { flex-wrap: wrap; column-gap: 8px; row-gap: 2px; }
+  .root .profileCard p { font-size: 14px; }
+  .root :global(.sidebar-list) { font-size: 15px; }
+}

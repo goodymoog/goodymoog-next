@@ -1,29 +1,55 @@
 import SpinningAlbumVideo from "./SpinningAlbumVideo";
+import styles from "./music.module.css";
 export const metadata = {
   // title: "Music",
   description:
     "Explore Goodymoog’s latest releases, albums, and sound experiments.",
 };
 
+type MediaVideoProps = {
+  id: string;
+  title: string;
+  kind?: string;
+  hideCaption?: boolean;
+};
+
+function MediaVideo({ id, title, kind, hideCaption }: MediaVideoProps) {
+  return (
+    <>
+      <iframe
+        src={`https://www.youtube.com/embed/${id}`}
+        title={title}
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowFullScreen
+      />
+      {!hideCaption && (
+        <div className={styles.caption}>
+          <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noreferrer">
+            {title}
+          </a>
+          {kind && <span>{kind}</span>}
+        </div>
+      )}
+    </>
+  );
+}
+
 export default function Home() {
   return (
-    <div className="goodymoog-embed">
+    <div className={`goodymoog-embed ${styles.root}`}>
        
       <div className="container">
         <div className="content">
           {/* MAIN */}
           <div className="main-content">
-            <h2
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "baseline",
-              }}
-            >
-              <span>Warp Drive</span>
-              <span style={{ opacity: 0.55 }}>Aug 2026</span>
-            </h2>
-            <SpinningAlbumVideo />
+            <section className={styles.release} aria-labelledby="release-2026-08">
+              <div className={styles.intro}>
+              <h2 id="release-2026-08" className={styles.releaseHeading}>
+                <span>Warp Drive</span>
+                <time dateTime="2026-08">Aug 2026</time>
+              </h2>
+            <div className={styles.mobileArtwork}><SpinningAlbumVideo /></div>
             <div className="album-box">
               <p>
                 <i>Warp Drive</i> forced me to face my worst nightmares, and see that under the veil of
@@ -32,26 +58,24 @@ export default function Home() {
               </p>
             </div>
 
+              </div>
             <div className="video-row">
-              <iframe src="https://www.youtube.com/embed/WHNrpnFbFqk" allowFullScreen />
-              <iframe src="https://www.youtube.com/embed/i7xMoGBs_OU" allowFullScreen />
+              <MediaVideo id="WHNrpnFbFqk" title="Distorted Silence" kind="Audio" />
+              <MediaVideo id="i7xMoGBs_OU" title="MR. FAKE" kind="Official video" />
             </div>
+            </section>
 {/* 
             <h2>2026: Chasing Sunsets™</h2>
             <div className="album-box">
               <p>Chasing love and dreaming under a clearer sky.</p>
             </div> */}
 
-            <h2
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "baseline",
-              }}
-            >
-              <span>Sickwiththeflow</span>
-              <span style={{ opacity: 0.55 }}>Jun 2025</span>
-            </h2>
+            <section className={styles.release} aria-labelledby="release-2025-06">
+              <div className={styles.intro}>
+              <h2 id="release-2025-06" className={styles.releaseHeading}>
+                <span>Sickwiththeflow</span>
+                <time dateTime="2025-06">Jun 2025</time>
+              </h2>
             <div className="album-box">
               <p>
                 <i>Sickwiththeflow</i> is a raw and unfiltered account of all the
@@ -68,21 +92,19 @@ export default function Home() {
               </p>
             </div>
 
+              </div>
             <div className="video-row">
-              <iframe src="https://www.youtube.com/embed/Cni0061G75M" allowFullScreen />
-              <iframe src="https://www.youtube.com/embed/wZic1EBhgAI" allowFullScreen />
+              <MediaVideo id="Cni0061G75M" title="Dispatcher" kind="Audio" />
+              <MediaVideo id="wZic1EBhgAI" title="i can fly - Baby Keem & Théo" />
             </div>
+            </section>
 
-            <h2
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "baseline",
-              }}
-            >
-              <span>New Mexico II</span>
-              <span style={{ opacity: 0.55 }}>Nov 2024</span>
-            </h2>
+            <section className={styles.release} aria-labelledby="release-2024-11">
+              <div className={styles.intro}>
+              <h2 id="release-2024-11" className={styles.releaseHeading}>
+                <span>New Mexico II</span>
+                <time dateTime="2024-11">Nov 2024</time>
+              </h2>
             <div className="album-box">
               <p>
                 Searching for meditative music to help me study, I created
@@ -95,10 +117,12 @@ export default function Home() {
               </p>
             </div>
 
+              </div>
             <div className="video-row">
-              <iframe src="https://www.youtube.com/embed/R_CMnyW23f0" allowFullScreen />
-              <iframe src="https://www.youtube.com/embed/JMSwQ9VrBBA" allowFullScreen />
+              <MediaVideo id="R_CMnyW23f0" title="Galactic Dreams" kind="Audio" />
+              <MediaVideo id="JMSwQ9VrBBA" title="New Mexico II — YouTube video" hideCaption />
             </div>
+            </section>
         
 
             {/* REFERENCES */}
@@ -148,7 +172,8 @@ export default function Home() {
           </div>
 
           {/* SIDEBAR */}
-          <aside className="sidebar">
+          <aside className="sidebar" aria-label="Artist information">
+            <div className={styles.profileCard}>
             <img src="/logos/goodymoog.png" alt="Goodymoog" />
 
             <div className="logo-row">
@@ -191,7 +216,7 @@ export default function Home() {
               <a href="https://x.com/goodymoog" target="_blank" rel="noreferrer">
                 <img
                   src="/logos/x.png"
-                  alt="Bluesky"
+                  alt="X (Twitter)"
                 />
               </a>
               <a href="https://instagram.com/goodymoog" target="_blank" rel="noreferrer">
@@ -201,8 +226,10 @@ export default function Home() {
 
             <p><strong>Genres:</strong> Electronic &amp; Rap</p>
             <p><strong>Occupation:</strong> Rapper</p>
-            <p><strong>Years Active:</strong> 2004 – Present</p>
+            <p><strong>Years active:</strong> 2004 – Present</p>
+            </div>
 
+            <section className={styles.directorySection}>
             <h3>External links</h3>
             <ul className="sidebar-list">
               <li><a href="https://music.apple.com/us/artist/th%C3%A9o/1726085364" target="_blank" rel="noreferrer">Apple Music</a></li>
@@ -212,6 +239,8 @@ export default function Home() {
               <li><a href="https://goodymoog.bandcamp.com/" target="_blank" rel="noreferrer">Bandcamp</a></li>
             </ul>
 
+            </section>
+            <section className={styles.directorySection}>
             <h3>More Art</h3>
             <ul className="sidebar-list">
               <li><a href="https://www.goodymoog.com/art" target="_blank" rel="noreferrer">Art Portfolio</a></li>
@@ -225,10 +254,12 @@ export default function Home() {
                   Cicadas in Balladur
                 </a>
               </li>
-              <li><a href="https://www.goodymoog.com/djswaglevel100" target="_blank" rel="noreferrer">Remix/Unreleased</a></li>
+              <li><a href="/radio">Radio</a></li>
               <li><a href="https://www.goodymoog.com/photos" target="_blank" rel="noreferrer">Photos</a></li>
             </ul>
 
+            </section>
+            <section className={styles.directorySection}>
             <h3>Interesting</h3>
             <ul className="sidebar-list">
               <li><a href="https://www.youtube.com/watch?v=6u3v1DK6UF4" target="_blank" rel="noreferrer">Video 1</a></li>
@@ -237,6 +268,7 @@ export default function Home() {
               <li><a href="https://www.goodymoog.com/game" target="_blank" rel="noreferrer">Galaga</a></li>
               <li><a href="https://en.wikipedia.org/wiki/Special:Random" target="_blank" rel="noreferrer">Random Wiki</a></li>
             </ul>
+          </section>
           </aside>
         </div>
       </div>

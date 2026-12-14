@@ -318,3 +318,28 @@ body { background: #fff; }
   box-shadow: none;
   cursor: pointer;
 }
+
+/* Approved desktop masthead. Opt-in classes for Header.tsx only;
+   existing mobile navigation and legacy global styles are unchanged. */
+@media (min-width: 801px) {
+  .gm-desktop-header { border: 0; background: #fff; }
+  .gm-desktop-header-inner {
+    box-sizing: border-box;
+    max-width: 1202px; width: 100%; margin: 0 auto;
+    min-height: 81px; padding: 0 46px; position: relative;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  }
+  .gm-desktop-header-inner::after {
+    content: ""; position: absolute; bottom: 0; left: 46px; right: 46px;
+    height: 1px; background: #d8dce0;
+  }
+  .gm-desktop-header-logo { display: block; width: 81px; max-width: 81px; height: auto; }
+  .gm-desktop-header-nav { display: flex; align-items: center; justify-content: flex-end; flex-wrap: nowrap; gap: 30px; }
+  .gm-desktop-header-nav a { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 15px; font-weight: 400; color: #202122; text-decoration: none; white-space: nowrap; }
+  .gm-desktop-header-nav a:hover { color: #0678ef; }
+}
+@media (min-width: 801px) and (max-width: 1050px) {
+  .gm-desktop-header-inner { padding: 0 30px; }
+  .gm-desktop-header-inner::after { left: 30px; right: 30px; }
+  .gm-desktop-header-nav { gap: 22px; }
+}
