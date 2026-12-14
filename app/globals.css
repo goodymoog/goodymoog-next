@@ -368,3 +368,6 @@ body { background: #fff; }
   border: 0;
   background: #000;
 }
+.album-box {
+  border-radius: 12px;
+}

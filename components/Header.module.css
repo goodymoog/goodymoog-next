@@ -228,3 +228,9 @@
   .header.fullBleed { border-bottom: 0; }
   .fullBleed .inner::after { content: none; }
 }
+
+/* Editorial mobile logo */
+.mobileLogo {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+}
