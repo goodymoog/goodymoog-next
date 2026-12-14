@@ -47,7 +47,7 @@ export default function Header() {
           className={`${styles.nav} ${menuOpen ? styles.navOpen : ""}`}
         >
           <Link href="/music" onClick={() => setMenuOpen(false)}>Music</Link>
-          <Link href="/merch" onClick={() => setMenuOpen(false)}>Goods</Link>
+          <Link href="/goods" onClick={() => setMenuOpen(false)}>Goods</Link>
           <Link href="/art" onClick={() => setMenuOpen(false)}>Art</Link>
           <Link href="/newsletter" onClick={() => setMenuOpen(false)}>News</Link>
           <Link href="/contact" onClick={() => setMenuOpen(false)}>Contact</Link>

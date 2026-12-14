@@ -66,7 +66,7 @@ export default function MerchPage() {
   return (
     <main className={styles.wrap}>
       <header className={styles.header}>
-        <h1>Items</h1>
+        <h1>Goods</h1>
         <p>Physical editions and limited releases.</p>
       </header>
 
