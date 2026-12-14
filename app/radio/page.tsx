@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import RadioPlayer from "./RadioPlayer";
+import NewsletterSection from "../newsletter/NewsletterSection";
 
 export const metadata: Metadata = {
   title: "Radio",
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function RadioPage() {
-  return <RadioPlayer />;
+  return (
+    <>
+      <RadioPlayer />
+      <NewsletterSection />
+    </>
+  );
 }

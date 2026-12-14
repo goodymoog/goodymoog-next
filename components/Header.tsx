@@ -49,7 +49,7 @@ export default function Header() {
           <Link href="/music" onClick={() => setMenuOpen(false)}>Music</Link>
           <Link href="/goods" onClick={() => setMenuOpen(false)}>Goods</Link>
           <Link href="/art" onClick={() => setMenuOpen(false)}>Art</Link>
-          <Link href="/newsletter" onClick={() => setMenuOpen(false)}>News</Link>
+          <Link href="/radio" onClick={() => setMenuOpen(false)}>Radio</Link>
           <Link href="/contact" onClick={() => setMenuOpen(false)}>Contact</Link>
         </nav>
       </div>

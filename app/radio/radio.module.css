@@ -63,3 +63,117 @@
   .track { min-height: 56px; }
   .radio .source { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
 }
+
+.youtubeMount {
+  width: 100%;
+  height: 100%;
+}
+
+.youtubeMount iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.genreControls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.genreFilter {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid #b8b8b8;
+  border-radius: 0;
+  padding: 5px 8px;
+  cursor: pointer;
+}
+
+.stationTabs {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.stationTabs button {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 0;
+  color: inherit;
+  opacity: 0.45;
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.stationTabs button:hover {
+  opacity: 0.8;
+}
+
+.stationTabs button[aria-pressed="true"] {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+@media (max-width: 640px) {
+  .stationTabs {
+    gap: 12px;
+  }
+}
+
+/* Scrollable radio selection */
+
+.trackViewport {
+  min-height: 0;
+  max-height: 380px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding-bottom: 32px;
+  box-sizing: border-box;
+
+  -webkit-mask-image: linear-gradient(
+    to bottom, black calc(100% - 32px), transparent
+  );
+  mask-image: linear-gradient(
+    to bottom, black calc(100% - 32px), transparent
+  );
+}
+
+.trackViewport::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .selection {
+    align-self: stretch;
+    min-height: 0;
+    min-width: 0;
+    contain: size;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .trackViewport {
+    flex: 1 1 0;
+    max-height: none;
+  }
+
+  .sectionHeading {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .trackViewport {
+    max-height: 320px;
+  }
+}

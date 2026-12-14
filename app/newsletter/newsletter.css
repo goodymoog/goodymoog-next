@@ -161,3 +161,134 @@
   .gnl .gnl-bottom { margin-top: 32px; }
   .gnl .gnl-archive { margin-top: 0; }
 }
+
+.gnl-paper {
+  grid-template-columns: 1fr;
+}
+
+.gnl-copy {
+  width: 100%;
+  max-width: none;
+}
+
+.gnl-inline {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+}
+
+.gnl-inline .gnl-intro {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .gnl-inline {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+.gnl-inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+}
+
+.gnl-inline .gnl-intro {
+  margin: 0;
+}
+
+.gnl-subscribe {
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .gnl-inline {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+/* Compact newsletter section within Radio */
+
+#newsletter {
+  min-height: 0;
+  height: auto;
+  padding-top: 40px;
+  padding-bottom: 48px;
+}
+
+#newsletter .gnl-main {
+  min-height: 0;
+  height: auto;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+#newsletter .gnl-heading {
+  margin-bottom: 18px;
+  font-size: 26px;
+}
+
+#newsletter .gnl-inline {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 400px);
+  justify-content: start;
+  align-items: center;
+  gap: 40px;
+}
+
+#newsletter .gnl-intro {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  #newsletter {
+    padding-top: 24px;
+    padding-bottom: 32px;
+  }
+
+  #newsletter .gnl-inline {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+/* Integrated Radio newsletter */
+
+#newsletter {
+  min-height: 0;
+  height: auto;
+  margin: 0;
+  padding-top: 12px;
+  padding-bottom: 32px;
+}
+
+#newsletter .gnl-main {
+  min-height: 0;
+  height: auto;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+#newsletter .gnl-inline {
+  grid-template-columns: minmax(0, 360px) minmax(0, 360px);
+  align-items: center;
+  gap: 32px;
+}
+
+#newsletter .gnl-intro {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  #newsletter .gnl-inline {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}

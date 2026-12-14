@@ -1,0 +1,63 @@
+export const stations = ["04:00", "13:00", "00:00"] as const;
+export type Station = (typeof stations)[number];
+
+// Edit these assignments as the collection evolves.
+const assignments: Record<string, Station> = {
+  "come back to earth": "04:00",
+  "sundress": "13:00",
+  "instant crush": "00:00",
+  "amampondo": "00:00",
+  "spanish joint": "00:00",
+  "fast car": "13:00",
+  "l'hôtel particulier": "00:00",
+  "je suis venu te dire que je m'en vais": "00:00",
+  "good time": "00:00",
+  "so sorry": "04:00",
+  "cinderella": "00:00",
+  "skyfall": "13:00",
+  "worst behavior": "13:00",
+  "hyfr": "13:00",
+  "hiiipower": "04:00",
+  "money trees": "04:00",
+  "3005": "00:00",
+  "1train": "13:00",
+  "dirt off your shoulder": "13:00",
+  "frontin'": "00:00",
+  "beautiful": "04:00",
+  "godspeed": "04:00",
+  "discreet music": "04:00",
+  "apollo": "04:00",
+  "alaska": "04:00",
+  "loser": "00:00",
+  "jet fuel": "04:00",
+  "more spell on you": "00:00",
+  "lose yourself to dance": "00:00",
+  "déshominisation (i)": "04:00",
+  "when you're near": "04:00",
+  "counting stars": "13:00",
+  "personal jesus": "13:00",
+  "we found love": "13:00",
+  "cuff it": "13:00",
+  "stateside": "00:00",
+  "gyatt": "13:00",
+  "sing": "00:00",
+  "don't": "13:00",
+  "you need me, i don't need you": "13:00",
+  "lo mein": "13:00",
+  "beat it": "13:00",
+  "definition": "04:00",
+  "wants and needs": "13:00",
+  "cocoa": "13:00",
+  "everybody dies": "04:00",
+  "fire squad": "13:00",
+  "picasso baby": "13:00",
+  "hooligans": "13:00",
+  "i": "04:00",
+  "try me": "13:00",
+  "everything in its right place": "13:00",
+  "instant crush (feat. julian casablancas)": "00:00"
+};
+
+export function stationFor(track: { title: string }): Station {
+  return assignments[track.title.toLowerCase().trim()] || "13:00";
+}
