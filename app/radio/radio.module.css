@@ -177,3 +177,158 @@
     max-height: 320px;
   }
 }
+
+
+/* Goodymoog Radio — Now Playing */
+
+.pinnedTrack {
+  flex-shrink: 0;
+  margin: 10px 0 6px;
+}
+
+.tracks li.nowPlaying {
+  border: 1px solid #0678ef;
+  padding: 0 10px;
+  background: #f7faff;
+  border-radius: 0;
+}
+
+.nowPlayingLabel {
+  color: #0678ef;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.nowPlaying .number {
+  color: #0678ef;
+  font-size: 11px;
+}
+
+.nowPlaying .track {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+
+/* Goodymoog Radio — refined transport and selection */
+
+.pinnedTrack {
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.tracks li.nowPlaying {
+  border: 0;
+  border-bottom: 1px solid #e2e5e8;
+  box-shadow: inset 0 0 0 1px #0678ef;
+  background: #f7faff;
+  padding: 0;
+  border-radius: 0;
+}
+
+.nowPlaying .track {
+  padding: 15px 0;
+}
+
+.nowPlaying .number {
+  font-size: 13px;
+  color: #0678ef;
+  text-align: center;
+}
+
+.nowPlaying .trackTitle {
+  color: #202122;
+}
+
+.radioTransport {
+  margin-top: 12px;
+}
+
+.progressRow {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #676d73;
+}
+
+.progressRow span:last-child {
+  text-align: right;
+}
+
+.radioTransport input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: #0678ef;
+  cursor: pointer;
+  height: 3px;
+}
+
+.transportRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.transportButtons {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.transportButtons button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 30px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #202122;
+  cursor: pointer;
+}
+
+.transportButtons button:hover {
+  color: #0678ef;
+}
+
+.volumeControl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100px;
+  color: #676d73;
+}
+
+.volumeControl svg {
+  flex-shrink: 0;
+}
+
+@media (max-width: 800px) {
+  .transportButtons button {
+    width: 36px;
+    height: 44px;
+  }
+}
+
+/* Radio — uninterrupted video display */
+@media (hover: hover) and (pointer: fine) {
+  .screen iframe {
+    pointer-events: none;
+  }
+
+  .screen {
+    cursor: default;
+  }
+}
+
+/* Radio: no custom media controls */
+.radioTransport {
+  display: none !important;
+}

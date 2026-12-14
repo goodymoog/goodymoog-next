@@ -1,3 +1,5 @@
+import PersistentRadio from "./radio/PersistentRadio";
+import RadioContent from "./radio/RadioContent";
 import "./globals.css";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -69,7 +71,8 @@ export default function RootLayout({
       >
         <Header />
 
-        {children}
+        <PersistentRadio><RadioContent /></PersistentRadio>
+{children}
 
         <Footer />
 

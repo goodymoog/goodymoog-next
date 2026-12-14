@@ -1,8 +1,11 @@
 "use client";
 
+
+import RadioVideo from "./RadioVideo";
+
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import YouTube from "react-youtube";
+import YouTube, { type YouTubePlayer } from "react-youtube";
 import { tracks as existingTracks } from "./tracks";
 import { importedTracks } from "./importedTracks";
 import { stations, stationFor, type Station } from "./stations";
@@ -39,7 +42,24 @@ export default function RadioPlayer() {
   }, []);
   const [station, setStation] = useState<Station>("13:00");
   const [shuffle, setShuffle] = useState(true);
+  
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [pinnedRevision, setPinnedRevision] = useState(-1);
+
+  const playerRef = useRef<{
+    player: YouTubePlayer;
+    revision: number;
+  } | null>(null);
+
+  const history = useRef<number[]>([]);
+  const volumeRef = useRef(75);
+  const [volume, setVolume] = useState(75);
+  const [playing, setPlaying] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [duration, setDuration] = useState(0);
+
   const lastTrack = useRef(-1);
+
   const revision = useRef(0);
 
   const [session, setSession] = useState<{
@@ -52,7 +72,153 @@ export default function RadioPlayer() {
     .map(i => ({ track: tracks[i], i }))
     .filter(({ track }) => stationFor(track) === station);
 
+  
+  const sessionRevision = session?.revision;
+  const sessionStart = session?.start;
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+
+    if (sessionRevision === undefined) {
+      setPinnedRevision(-1);
+      return;
+    }
+
+    if (
+      !viewport ||
+      document.hidden ||
+      viewport.closest(".radio-away") ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setPinnedRevision(sessionRevision);
+      return;
+    }
+
+    const row = viewport.querySelector<HTMLElement>(
+      `[data-track-index="${sessionStart}"]`
+    );
+
+    if (!row) {
+      setPinnedRevision(sessionRevision);
+      return;
+    }
+
+    const destination =
+      viewport.scrollTop +
+      row.getBoundingClientRect().top -
+      viewport.getBoundingClientRect().top;
+
+    viewport.scrollTo({
+      top: destination,
+      behavior: "smooth"
+    });
+
+    const timer = window.setTimeout(() => {
+      viewport.scrollTop = 0;
+      setPinnedRevision(sessionRevision);
+    }, 480);
+
+    return () => window.clearTimeout(timer);
+  }, [sessionRevision, sessionStart]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const update = async () => {
+      const entry = playerRef.current;
+
+      if (!entry || entry.revision !== sessionRevision) return;
+
+      try {
+        const [time, total, state] = await Promise.all([
+          entry.player.getCurrentTime(),
+          entry.player.getDuration(),
+          entry.player.getPlayerState()
+        ]);
+
+        if (
+          cancelled ||
+          playerRef.current !== entry
+        ) return;
+
+        setElapsed(Number.isFinite(time) ? time : 0);
+        setDuration(Number.isFinite(total) ? total : 0);
+        setPlaying(state === 1);
+      } catch {}
+    };
+
+    const timer = window.setInterval(update, 300);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [sessionRevision]);
+
+  function resetPlayback() {
+    playerRef.current = null;
+    setElapsed(0);
+    setDuration(0);
+    setPlaying(false);
+  }
+
+  function togglePlayback() {
+    const player = playerRef.current?.player;
+    if (!player) return;
+
+    if (playing) {
+      player.pauseVideo();
+    } else {
+      player.playVideo();
+    }
+  }
+
+  function changeVolume(value: number) {
+    volumeRef.current = value;
+    setVolume(value);
+    playerRef.current?.player.setVolume(value);
+  }
+
+  function seek(value: number) {
+    setElapsed(value);
+    playerRef.current?.player.seekTo(value, true);
+  }
+
+  function formatTime(value: number) {
+    const seconds = Math.max(0, Math.floor(value || 0));
+    return `${Math.floor(seconds / 60)}:${String(
+      seconds % 60
+    ).padStart(2, "0")}`;
+  }
+
+  function previousTrack() {
+    if (!session) return;
+
+    const previous = history.current.pop();
+
+    if (previous === undefined) {
+      seek(0);
+      return;
+    }
+
+    resetPlayback();
+    lastTrack.current = previous;
+
+    setSession({
+      start: previous,
+      revision: ++revision.current,
+      remaining: [
+        session.start,
+        ...session.remaining.filter(i =>
+          i !== previous && i !== session.start
+        )
+      ]
+    });
+  }
+
+
   function makeQueue(start: number, random: boolean) {
+
     const indices = visibleTracks.map(({ i }) => i);
     const position = indices.indexOf(start);
 
@@ -71,7 +237,13 @@ export default function RadioPlayer() {
     return queue;
   }
 
+  
   function tuneIn(start: number) {
+    if (session && session.start !== start) {
+      history.current.push(session.start);
+    }
+    resetPlayback();
+
     lastTrack.current = start;
 
     setSession({
@@ -101,7 +273,11 @@ export default function RadioPlayer() {
       : makeQueue(session.start, shuffle);
 
     const next = queue[0] ?? session.start;
+    
+    history.current.push(session.start);
+    resetPlayback();
     lastTrack.current = next;
+
 
     setSession({
       start: next,
@@ -110,7 +286,11 @@ export default function RadioPlayer() {
     });
   }
 
+  
   function stopRadio() {
+    resetPlayback();
+    history.current = [];
+
     revision.current++;
     setSession(null);
   }
@@ -134,6 +314,57 @@ export default function RadioPlayer() {
     }
   }
 
+
+  const renderTrack = (
+    { track, i }: (typeof visibleTracks)[number],
+    index: number,
+    active = false
+  ) => (
+    <li key={track.id} data-track-index={i}
+      className={active ? styles.nowPlaying : undefined}
+      aria-current={active ? "true" : undefined}
+    >
+                <button
+                  type="button"
+                  className={styles.track}
+                  onClick={() => tuneIn(i)}
+                  aria-label={`Play ${track.title} by ${track.artist}`}
+                >
+                  <span className={styles.number}>
+                    {active ? "▶" : String(index + 1).padStart(2, "0")}
+                  </span>
+
+                  <span className={styles.trackInfo}>
+      
+                    <span className={styles.trackTitle}>
+                      {track.title}
+                    </span>
+                    <span className={styles.artist}>
+                      {track.artist}
+                    </span>
+                  </span>
+
+                  <span className={styles.year}>
+                    {track.year}
+                  </span>
+                </button>
+
+                <a
+                  className={styles.source}
+                  href={`https://www.youtube.com/watch?v=${track.id}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Open ${track.title} on YouTube`}
+                >
+                  ↗
+                </a>
+              </li>
+  );
+
+  const currentTrack = visibleTracks.find(
+    ({ i }) => i === session?.start
+  );
+
   return (
     <main className={styles.radio}>
       <div className={styles.heading}>
@@ -150,21 +381,41 @@ export default function RadioPlayer() {
         >
           <div className={styles.screen}>
             {session ? (
-              <YouTube
-                key={session.revision}
-                videoId={tracks[session.start].id}
+              <RadioVideo
+                  revision={session.revision}
+                  videoId={tracks[session.start].id}
                 className={styles.youtubeMount}
                 opts={{
                   width: "100%",
                   height: "100%",
                   playerVars: {
+controls: 0,
+fs: 0,
+
                     autoplay: 1,
                     playsinline: 1,
                     rel: 0,
                   },
                 }}
+                
+                onReady={(event: { target: NonNullable<typeof playerRef.current>["player"] }) => {
+                  if (session.revision !== revision.current) return;
+
+                  playerRef.current = {
+                    player: event.target,
+                    revision: session.revision
+                  };
+
+                  event.target.setVolume(volumeRef.current);
+                }}
+                onStateChange={(event: { data: number }) => {
+                  if (session.revision !== revision.current) return;
+
+                  setPlaying(event.data === 1);
+                }}
                 onEnd={advance}
-                onError={event =>
+
+                onError={(event: { data: number }) =>
                   console.error("YouTube playback error:", event.data)
                 }
               />
@@ -185,7 +436,11 @@ export default function RadioPlayer() {
             )}
           </div>
 
+          
+          
+
           <div className={styles.playerFoot}>
+
             <span>Playback via YouTube</span>
 
             <button
@@ -224,45 +479,25 @@ export default function RadioPlayer() {
             </div>
           </div>
 
-          <div key={station} className={styles.trackViewport}>
+          
+          {currentTrack && pinnedRevision === session?.revision && (
+            <ol className={`${styles.tracks} ${styles.pinnedTrack}`}>
+              {renderTrack(
+                currentTrack,
+                visibleTracks.indexOf(currentTrack),
+                true
+              )}
+            </ol>
+          )}
+
+          <div ref={viewportRef} key={station} className={styles.trackViewport}>
           <ol className={styles.tracks}>
-            {visibleTracks.map(({ track, i }, index) => (
-              <li key={track.id}>
-                <button
-                  type="button"
-                  className={styles.track}
-                  onClick={() => tuneIn(i)}
-                  aria-label={`Play ${track.title} by ${track.artist}`}
-                >
-                  <span className={styles.number}>
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-
-                  <span className={styles.trackInfo}>
-                    <span className={styles.trackTitle}>
-                      {track.title}
-                    </span>
-                    <span className={styles.artist}>
-                      {track.artist}
-                    </span>
-                  </span>
-
-                  <span className={styles.year}>
-                    {track.year}
-                  </span>
-                </button>
-
-                <a
-                  className={styles.source}
-                  href={`https://www.youtube.com/watch?v=${track.id}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Open ${track.title} on YouTube`}
-                >
-                  ↗
-                </a>
-              </li>
-            ))}
+            {visibleTracks.map((entry, index) =>
+      entry.i === session?.start &&
+      pinnedRevision === session?.revision
+        ? null
+        : renderTrack(entry, index, entry.i === session?.start)
+    )}
           </ol>
           </div>
 

@@ -7,11 +7,5 @@ export const metadata: Metadata = {
   description: "Music selections from Goodymoog.",
 };
 
-export default function RadioPage() {
-  return (
-    <>
-      <RadioPlayer />
-      <NewsletterSection />
-    </>
-  );
-}
+export default function RadioPage() { return null; }
+
