@@ -3,7 +3,7 @@
   box-sizing: border-box;
   width: 100%;
   max-width: 1256px;
-  min-height: 65vh;
+  container-type: inline-size;
   margin: 0 auto;
   padding: 28px 28px 72px;
   color: #202122;
@@ -25,7 +25,8 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0 clamp(4px, 1vw, 14px);
-  margin: 4px 0 18px;
+  margin: 4px 0 32px;
+  margin-bottom: clamp(24px, 8svh, 80px);
 }
 .page button {
   appearance: none;
@@ -48,38 +49,68 @@
 }
 .filters button:first-child {
   margin-left: -12px;
+  margin-right: max(-8px, -1vw);
   padding-inline: 12px;
   text-align: left;
 }
 
+/* The filters share the height of the full three-product collection.
+   Reserve its rows even when a short phone screen needs to scroll. */
 .gallery {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 42px 32px;
-  align-items: start;
+  --columns: 3;
+  --rows: 1;
+  --gap-x: 32px;
+  --gap-y: 42px;
+  --photo-cap: 284px;
+  --title-size: 18px;
+  --title-gap: 4px;
+  --action-height: 44px;
+  --gaps: calc((var(--columns) - 1) * var(--gap-x));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
+  justify-content: center;
+  gap: var(--gap-y) var(--gap-x);
+  max-width: 1104px;
+  margin: 0 auto;
 }
+
+@supports (width: 1cqi) {
+  .gallery {
+    --column: calc((min(100cqi, 1104px) - var(--gaps)) / var(--columns));
+    --image-height: calc(min(var(--column), var(--photo-cap)) * 6 / 7);
+    --caption-height: calc(var(--title-gap) + var(--title-size) * 1.3 + var(--action-height));
+    min-height: calc(var(--rows) * (var(--image-height) + var(--caption-height))
+                     + (var(--rows) - 1) * var(--gap-y));
+  }
+}
+
 .product {
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: calc((100% - var(--gaps)) / var(--columns));
   min-width: 0;
   text-align: center;
 }
 .product .photo {
   display: block;
   width: 100%;
-  max-width: 364px;
+  max-width: var(--photo-cap);
   height: auto;
-  aspect-ratio: 1;
-  object-fit: contain;
+  /* Trim only the white margins on the three square source images. */
+  aspect-ratio: 7 / 6;
+  object-fit: cover;
+  object-position: center;
   border: 0;
   box-shadow: none;
 }
 .product h2 {
   padding: 0;
-  margin: 4px 0 0;
+  margin: var(--title-gap) 0 0;
   border: 0;
-  font: 400 20px/1.3 Georgia, "Times New Roman", serif;
+  font: 400 var(--title-size)/1.3 Georgia, "Times New Roman", serif;
   letter-spacing: normal;
   color: #161616;
   overflow-wrap: anywhere;
@@ -88,16 +119,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  margin: 11px 0 0;
+  min-height: var(--action-height);
+  max-width: 100%;
+  margin: 0;
+  padding: 0 8px 10px;
   font-size: 14px;
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 .product .buy {
-  padding: 6px 18px;
-  border: 1px solid #9da4aa;
-  color: #181a1c;
-  background: #fff;
+  color: #066cc3;
+  text-underline-offset: 3px;
 }
 .product .soon { color: #65696e; }
 .empty, .error {
@@ -105,13 +137,13 @@
   color: #5c6167;
   font-size: 14px;
 }
-.empty { grid-column: 1 / -1; }
+.gallery .empty { width: 100%; margin-top: 0; text-align: center; }
 .error { color: #9a3027; }
 .page button:focus-visible { outline: 2px solid #0670cd; outline-offset: 4px; }
 .page button:disabled { cursor: wait; }
 @media (hover: hover) {
   .page button:enabled:hover { color: #0566bc; }
-  .product .buy:enabled:hover { border-color: #0566bc; }
+  .product .buy:enabled:hover { text-decoration: underline; }
 }
 .srOnly {
   position: absolute;
@@ -124,16 +156,13 @@
 
 @media (max-width: 800px) {
   .page { padding: 24px 20px 48px; }
-  .gallery { gap: 32px 14px; }
-  .filters { margin-bottom: 12px; }
-  .product h2 { font-size: 18px; }
+  .gallery { --gap-y: 28px; --gap-x: 14px; --title-size: 17px; }
+  .filters { margin-bottom: 26px; }
 }
 @media (max-width: 660px) {
-  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .product h2 { font-size: 17px; }
-  .product .buy { padding-inline: 12px; }
+  .gallery { --columns: 2; --rows: 2; --photo-cap: 224px; }
+  .filters { margin-bottom: 18px; }
 }
 @media (max-width: 360px) {
-  .gallery { grid-template-columns: minmax(0, 1fr); }
-  .product .photo { max-width: 260px; }
+  .gallery { --columns: 1; --rows: 3; --photo-cap: 200px; }
 }

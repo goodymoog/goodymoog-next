@@ -371,3 +371,43 @@ body { background: #fff; }
 .album-box {
   border-radius: 12px;
 }
+
+/* Goodymoog shared footer */
+html {
+  /* Keep centered content aligned when a route needs a scrollbar. */
+  scrollbar-gutter: stable;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+body > header,
+body > footer {
+  flex: none;
+}
+
+body > footer {
+  margin-top: auto;
+}
+
+/* Fill the space between the actual header and footer on full-bleed routes. */
+body > .homePage,
+body > main.gnl {
+  flex: 1 0 auto;
+  min-height: 0;
+}
+
+body > .homePage {
+  padding-bottom: 0;
+}
+
+/* Contact sets a scoped minimum and FAQ sets an inline viewport minimum. */
+body > div.pageShell,
+body > main[style*="min-height"][style*="100vh"] {
+  flex: 1 0 auto;
+  min-height: 0 !important;
+}
