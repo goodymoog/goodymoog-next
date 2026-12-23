@@ -147,7 +147,10 @@ export default function GoodsPage() {
                 {pending === itemId ? "Opening checkout…" : `Buy CD · ${price}`}
               </button>
             ) : (
-              <GraphitePreorder disabled={pending !== null} />
+              <>
+                <GraphitePreorder disabled={pending !== null} />
+                <a data-graphite-demo="1" id="graphite" className={styles.tryGraphite} href="/graphite">Try Graphite <span aria-hidden="true">→</span></a>
+              </>
             )}
             {itemId !== null && failed === itemId && (
               <p className={styles.error} role="alert">
