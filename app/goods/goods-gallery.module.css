@@ -189,7 +189,83 @@
   text-align: center;
 }
 
-/* goodymoog: Graphite player link */
-.product .tryGraphite { display: inline-flex; align-items: center; gap: 5px; font: 400 14px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; color: #066cc3; min-height: 44px; text-decoration: none; text-underline-offset: 3px; scroll-margin-top: 48vh; }
-.product .tryGraphite:hover { text-decoration: underline; }
-.product .tryGraphite:focus-visible { outline: 2px solid #0670cd; outline-offset: 3px; }
+/* Graphite on Goods */
+.graphite {
+  scroll-margin-top: max(16px, 50svh - 185px);
+}
+.product .playerLink {
+  display: grid;
+  place-items: center;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.playerLink picture {
+  display: block;
+  width: 62%;
+  margin-top: -4%;
+  filter: drop-shadow(0 2px 2px rgb(27 23 19 / 10%)) drop-shadow(2px 7px 7px rgb(27 23 19 / 13%));
+}
+.player {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 576 / 660;
+  object-fit: cover;
+  object-position: left center;
+}
+/* Each integer selects one complete render, including when a turn reverses. */
+@property --gm-goods-frame {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: false;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .player {
+    aspect-ratio: 460 / 528;
+    object-position: calc(var(--gm-goods-frame, 0) * 100% / 14) center;
+    transition: --gm-goods-frame 460ms cubic-bezier(.34, .08, .23, 1);
+  }
+  .playerLink:is(:hover, :focus-visible) .player { --gm-goods-frame: 14; }
+}
+.graphite a:focus-visible { outline: 2px solid #0670cd; outline-offset: 2px; }
+.actions {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  justify-items: center;
+  align-items: start;
+  row-gap: 0;
+}
+.actions .graphitePreorder { display: contents; }
+.product .tryGraphite, .actions .buy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px 10px;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #066cc3;
+  text-underline-offset: 3px;
+}
+.actions .tryGraphite { position: relative; }
+.actions .tryGraphite::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  height: 13px;
+  width: 1px;
+  background: #cfd2d4;
+}
+.actions .graphiteIncludes, .actions .graphiteError {
+  grid-column: 1 / -1;
+  font-size: 13px;
+}
+.actions .graphiteIncludes { margin-top: -6px; }
+@media (max-width: 800px) {
+  .product .tryGraphite, .actions .buy { padding-inline: 8px; }
+}
+@media (max-width: 660px) {
+  .gallery .graphite { width: 100%; }
+  .graphite .playerLink { max-width: 248px; }
+}

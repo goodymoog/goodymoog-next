@@ -28,8 +28,8 @@ const goods = [
   {
     name: "Graphite",
     category: "Objects",
-    image: "graphite-player",
-    alt: "Matte graphite music player displaying the Warp Drive cover",
+    image: "graphite-burn",
+    alt: "Graphite showing Burn from Warp Drive by Théo",
     itemId: null,
     price: null,
   },
@@ -126,15 +126,28 @@ export default function GoodsPage() {
           <p className={styles.empty} role="status">Clothing coming soon.</p>
         )}
         {visible.map(({ name, itemId, image, alt, price }) => (
-          <article className={styles.product} key={image}>
-            <Image
-              className={styles.photo}
-              src={`/images/goods/${image}.webp`}
-              alt={alt}
-              width={1200}
-              height={1200}
-              unoptimized
-            />
+          <article key={image} id={itemId === null ? "graphite" : undefined}
+            className={itemId === null ? `${styles.product} ${styles.graphite}` : styles.product}>
+            {itemId === null ? (
+              <a href="/graphite" aria-label="Explore the Graphite player"
+                className={`${styles.photo} ${styles.playerLink}`}>
+                <picture>
+                  <source media="(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+                    srcSet="/images/goods/graphite-turn.webp" />
+                  <Image className={styles.player} src={`/images/goods/${image}.webp`}
+                    width={576} height={660} alt={alt} loading="eager" unoptimized />
+                </picture>
+              </a>
+            ) : (
+              <Image
+                className={styles.photo}
+                src={`/images/goods/${image}.webp`}
+                alt={alt}
+                width={1200}
+                height={1200}
+                unoptimized
+              />
+            )}
             <h2>{name}</h2>
             {itemId !== null ? (
               <button
@@ -147,10 +160,10 @@ export default function GoodsPage() {
                 {pending === itemId ? "Opening checkout…" : `Buy CD · ${price}`}
               </button>
             ) : (
-              <>
+              <div className={styles.actions}>
+                <a data-graphite-demo="1" className={styles.tryGraphite} href="/graphite">Try Graphite</a>
                 <GraphitePreorder disabled={pending !== null} />
-                <a data-graphite-demo="1" id="graphite" className={styles.tryGraphite} href="/graphite">Try Graphite <span aria-hidden="true">→</span></a>
-              </>
+              </div>
             )}
             {itemId !== null && failed === itemId && (
               <p className={styles.error} role="alert">
