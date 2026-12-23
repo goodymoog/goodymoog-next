@@ -32,7 +32,7 @@ export default function EquipmentPage() {
             </Link>
             <h2><Link href={`/music/equipment/${tool.slug}`}>{tool.name}</Link></h2>
             <p>{tool.category}</p>
-            <Link href={`/music/equipment/${tool.slug}`} className={styles.explore}>Explore software <span aria-hidden="true">↗</span></Link>
+            <Link href={`/music/equipment/${tool.slug}`} className={styles.explore}>{tool.downloadUrl ? "Pay what you will" : "Explore software"} <span aria-hidden="true">↗</span></Link>
           </article>
         ))}
       </div>

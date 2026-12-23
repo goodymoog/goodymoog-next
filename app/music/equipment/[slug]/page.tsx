@@ -1,3 +1,4 @@
+import PayWhatYouWill from "../PayWhatYouWill";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { equipment } from "../equipment";
@@ -29,10 +30,8 @@ export default async function ToolPage({ params }: Props) {
           <p className={styles.subtitle}>{tool.category}</p>
         </div>
         {tool.downloadUrl && (
-          <div className={styles.primaryDownload}>
-            <a href={tool.downloadUrl} download>Download for Mac ↓</a>
-            <span>{tool.version && `v${tool.version}`}{tool.version && tool.requirements && " · "}{tool.requirements}</span>
-          </div>
+          <PayWhatYouWill slug={tool.slug} name={tool.name} downloadUrl={tool.downloadUrl}
+            version={tool.version} requirements={tool.requirements} />
         )}
       </div>
       <figure className={styles.productPreview}>

@@ -1,0 +1,47 @@
+.payment {
+  width: min(100%, 294px);
+  flex: 0 0 auto;
+  font-size: 14px;
+  text-align: left;
+  color: #202122;
+}
+.form { margin: 0; }
+.form label { display: block; margin-bottom: 7px; font-weight: 400; }
+.row { display: flex; gap: 9px; align-items: stretch; }
+.amount {
+  display: flex; align-items: center; border: 1px solid #a2a9b1;
+  min-width: 0; flex: 1; padding: 0 10px; gap: 5px;
+}
+.amount span { color: #60656b; }
+.amount input {
+  min-width: 0; width: 100%; min-height: 42px; padding: 0;
+  background: transparent; color: #202122; border: 0; font: inherit;
+}
+.amount:focus-within { border-color: #0678ef; outline: 1px solid #0678ef; }
+.amount input:focus { outline: 0; }
+.payment .submit, .payment .download {
+  appearance: none; padding: 0 19px; min-height: 44px; border: 1px solid #202122;
+  border-radius: 0; background: #202122; color: #fff; font: inherit;
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.payment .download { display: inline-flex; align-items: center; }
+.payment .submit:enabled:hover, .payment .download:hover { background: #41474a; color: #fff; text-decoration: none; }
+.payment .submit:disabled { opacity: .6; cursor: wait; }
+.secondary {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; min-height: 38px; color: #676d73; font-size: 12px;
+}
+.payment .secondary a, .payment .secondary .wait {
+  display: inline-flex; align-items: center; background: none; border: 0; padding: 0; color: #0670c9; min-height: 44px;
+  cursor: pointer; font: inherit; white-space: nowrap; text-decoration: none;
+}
+.payment .secondary a:hover { text-decoration: underline; }
+.payment .secondary .wait { color: #676d73; cursor: wait; }
+.payment button:focus-visible, .payment a:focus-visible { outline: 2px solid #0678ef; outline-offset: 3px; }
+.payment .requirements, .payment .status, .payment .error { margin: 0; color: #676d73; font-size: 12px; line-height: 1.5; }
+.payment .status { margin: 0 0 9px; color: #202122; font-size: 14px; }
+.payment .error { margin: 0 0 8px; color: #923427; }
+.payment .download + .requirements { margin-top: 5px; }
+@media (max-width: 800px) {
+  .payment { width: min(100%, 294px); }
+}
