@@ -1,113 +1,164 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import styles from "./goods-gallery.module.css";
 
-const products = [
+const categories = ["All", "Music", "Clothing", "Objects"] as const;
+type Category = (typeof categories)[number];
+
+const goods = [
   {
     name: "Sickwiththeflow",
     category: "Music",
+    image: "sickwiththeflow-case",
+    alt: "Self-portrait in a green tee in a clear CD jewel case",
+    itemId: "sickwiththeflow-cd",
     price: "$10",
-    image: "sickwiththeflow.webp",
   },
   {
     name: "New Mexico",
     category: "Music",
+    image: "new-mexico-case",
+    alt: "Violet mountain scene in a clear CD jewel case",
+    itemId: "new-mexico-cd",
     price: "$10",
-    image: "new-mexico.webp",
-  },
-  {
-    name: "Goodymoog T-shirt",
-    category: "Clothing",
-    price: "Coming soon",
-    image: "goodymoog-shirt.webp",
   },
   {
     name: "Graphite",
     category: "Objects",
-    price: "Coming soon",
-    image: "graphite.webp",
+    image: "graphite-player",
+    alt: "Matte graphite music player displaying the New Mexico cover",
+    itemId: null,
+    price: null,
   },
-];
+] as const;
+
+type CD = Exclude<(typeof goods)[number]["itemId"], null>;
 
 export default function GoodsPage() {
-  const [filter, setFilter] = useState("All");
-  const [selected, setSelected] =
-    useState<(typeof products)[number] | null>(null);
+  const [category, setCategory] = useState<Category>("All");
+  const [pending, setPending] = useState<CD | null>(null);
+  const [failed, setFailed] = useState<CD | null>(null);
+  const request = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    // A hosted checkout can return to this page from the browser's back cache.
+    function reset() {
+      request.current?.abort();
+      request.current = null;
+      setPending(null);
+    }
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) reset();
+    }
+    window.addEventListener("pageshow", restore);
+    return () => {
+      window.removeEventListener("pageshow", restore);
+      request.current?.abort();
+      request.current = null;
+    };
+  }, []);
+
+  async function buy(itemId: CD) {
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setPending(itemId);
+    setFailed(null);
+    const timer = window.setTimeout(() => controller.abort(), 20000);
+
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ itemId }),
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error("Checkout unavailable");
+      const data: { url?: unknown } = await response.json();
+      if (typeof data.url !== "string" || !data.url.trim()) throw new Error("Missing URL");
+      const target = new URL(data.url, window.location.origin);
+      if (
+        (target.protocol !== "https:" && target.origin !== window.location.origin) ||
+        /^\/goods(?:\/purchase)?\/?$/i.test(target.pathname)
+      ) {
+        throw new Error("Invalid checkout URL");
+      }
+      if (request.current !== controller) return;
+      window.location.assign(target.href);
+    } catch {
+      if (request.current !== controller) return;
+      request.current = null;
+      setPending(null);
+      setFailed(itemId);
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  const visible = goods.filter((item) => category === "All" || category === item.category);
 
   return (
     <main className={styles.page}>
-      <div className={styles.heading}>
-        <h1>Goods</h1>
-
-        <div className={styles.filters}>
-          {["All", "Music", "Clothing", "Objects"].map(
-            category => (
-              <button
-                key={category}
-                className={filter === category ? styles.active : ""}
-                onClick={() => {
-                  setFilter(category);
-                  setSelected(null);
-                }}
-              >
-                {category}
-              </button>
-            )
-          )}
-        </div>
+      <h1>Goods</h1>
+      <div className={styles.filters} role="group" aria-label="Filter goods">
+        {categories.map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={category === option}
+            aria-controls="goods-list"
+            disabled={pending !== null}
+            onClick={() => {
+              setCategory(option);
+              setFailed(null);
+            }}
+          >
+            {option}
+          </button>
+        ))}
       </div>
 
-      {selected ? (
-        <>
-          <button
-            className={styles.back}
-            onClick={() => setSelected(null)}
-          >
-            ← Goods
-          </button>
-
-          <div className={styles.detail}>
+      <section className={styles.gallery} id="goods-list" aria-label="Products">
+        {visible.length === 0 && (
+          <p className={styles.empty} role="status">Clothing coming soon.</p>
+        )}
+        {visible.map(({ name, itemId, image, alt, price }) => (
+          <article className={styles.product} key={image}>
             <Image
-              src={`/images/goods/${selected.image}`}
-              alt={selected.name}
-              width={627}
-              height={627}
+              className={styles.photo}
+              src={`/images/goods/${image}.webp`}
+              alt={alt}
+              width={1200}
+              height={1200}
+              unoptimized
             />
-            <div>
-              <h2>{selected.name}</h2>
-              <p>{selected.price}</p>
-              {selected.category === "Music" && (
-                <a href="/goods/purchase">Purchase ↗</a>
-              )}
-            </div>
-          </div>
-        </>
-      ) : (
-        <div className={styles.gallery}>
-          {products
-            .filter(p =>
-              filter === "All" || p.category === filter
-            )
-            .map(product => (
+            <h2>{name}</h2>
+            {itemId !== null ? (
               <button
-                key={product.name}
-                className={styles.product}
-                onClick={() => setSelected(product)}
+                className={styles.buy}
+                type="button"
+                onClick={() => buy(itemId)}
+                disabled={pending !== null}
+                aria-label={pending === itemId ? `Opening checkout for ${name}` : `Buy CD · ${price}, ${name}`}
               >
-                <Image
-                  src={`/images/goods/${product.image}`}
-                  alt={product.name}
-                  width={627}
-                  height={627}
-                />
-                <span>{product.name}</span>
-                <small>{product.price}</small>
+                {pending === itemId ? "Opening checkout…" : `Buy CD · ${price}`}
               </button>
-            ))}
-        </div>
-      )}
+            ) : (
+              <p className={styles.soon}>Coming soon</p>
+            )}
+            {itemId !== null && failed === itemId && (
+              <p className={styles.error} role="alert">
+                Couldn’t open checkout. Please try again.
+              </p>
+            )}
+          </article>
+        ))}
+      </section>
+      <div className={styles.srOnly} role="status" aria-atomic="true">
+        {pending ? "Opening checkout…" : visible.length ? `${visible.length} ${visible.length === 1 ? "product" : "products"} shown` : ""}
+      </div>
     </main>
   );
 }
