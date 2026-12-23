@@ -1,160 +1,113 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
-import styles from "./MerchPage.module.css";
+import styles from "./goods-gallery.module.css";
 
-type MerchItem = {
-  id: string;
-  title: string;
-  price: string;
-  status: "In stock" | "Preorder" | "Sold out" | "Unavailable";
-  image: string;
-  specs: string;
-};
-
-const MERCH: MerchItem[] = [
+const products = [
   {
-    id: "sickwiththeflow-cd",
-    title: "Sickwiththeflow",
+    name: "Sickwiththeflow",
+    category: "Music",
     price: "$10",
-    status: "In stock",
-    image: "/images/merch/swtf.jpg",
-    specs: "Jewel case · Artwork insert + disc · Ships from USA",
+    image: "sickwiththeflow.webp",
   },
   {
-    id: "new-mexico-cd",
-    title: "New Mexico",
+    name: "New Mexico",
+    category: "Music",
     price: "$10",
-    status: "In stock",
-    image: "/images/merch/new_mexico.webp",
-    specs: "Jewel case · Artwork insert + disc · Ships from USA",
+    image: "new-mexico.webp",
+  },
+  {
+    name: "Goodymoog T-shirt",
+    category: "Clothing",
+    price: "Coming soon",
+    image: "goodymoog-shirt.webp",
+  },
+  {
+    name: "Graphite",
+    category: "Objects",
+    price: "Coming soon",
+    image: "graphite.webp",
   },
 ];
 
-export default function MerchPage() {
-  async function handleCheckout(itemId: string) {
-    try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ itemId }),
-      });
-
-      if (!res.ok) {
-        const msg = await res.text();
-        alert(msg || "Checkout failed");
-        return;
-      }
-
-      const data: {
-        url?: string;
-        error?: string;
-      } = await res.json();
-
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        alert(data.error || "Checkout failed");
-      }
-    } catch {
-      alert("Checkout failed (network error)");
-    }
-  }
+export default function GoodsPage() {
+  const [filter, setFilter] = useState("All");
+  const [selected, setSelected] =
+    useState<(typeof products)[number] | null>(null);
 
   return (
-    <main className={styles.wrap}>
-      <header className={styles.header}>
+    <main className={styles.page}>
+      <div className={styles.heading}>
         <h1>Goods</h1>
-        <p>Physical editions and limited releases.</p>
-      </header>
 
-      <section className={styles.products}>
-        {MERCH.map((item) => {
-          const disabled =
-            item.status === "Sold out" ||
-            item.status === "Unavailable";
+        <div className={styles.filters}>
+          {["All", "Music", "Clothing", "Objects"].map(
+            category => (
+              <button
+                key={category}
+                className={filter === category ? styles.active : ""}
+                onClick={() => {
+                  setFilter(category);
+                  setSelected(null);
+                }}
+              >
+                {category}
+              </button>
+            )
+          )}
+        </div>
+      </div>
 
-          return (
-            <article
-              key={item.id}
-              className={styles.product}
-            >
-              <div className={styles.imageWrap}>
+      {selected ? (
+        <>
+          <button
+            className={styles.back}
+            onClick={() => setSelected(null)}
+          >
+            ← Goods
+          </button>
+
+          <div className={styles.detail}>
+            <Image
+              src={`/images/goods/${selected.image}`}
+              alt={selected.name}
+              width={627}
+              height={627}
+            />
+            <div>
+              <h2>{selected.name}</h2>
+              <p>{selected.price}</p>
+              {selected.category === "Music" && (
+                <a href="/goods/purchase">Purchase ↗</a>
+              )}
+            </div>
+          </div>
+        </>
+      ) : (
+        <div className={styles.gallery}>
+          {products
+            .filter(p =>
+              filter === "All" || p.category === filter
+            )
+            .map(product => (
+              <button
+                key={product.name}
+                className={styles.product}
+                onClick={() => setSelected(product)}
+              >
                 <Image
-                  src={item.image}
-                  alt={item.title}
-                  width={500}
-                  height={500}
-                  className={styles.image}
-                  priority
+                  src={`/images/goods/${product.image}`}
+                  alt={product.name}
+                  width={627}
+                  height={627}
                 />
-              </div>
-
-              <div className={styles.productInfo}>
-                <div className={styles.titleRow}>
-                  <h2>{item.title}</h2>
-                  <span className={styles.price}>
-                    {item.price}
-                  </span>
-                </div>
-
-                <div className={styles.meta}>
-                  <span>PHYSICAL CD</span>
-                  <span>·</span>
-                  <span>
-                    {item.status === "In stock"
-                      ? "AVAILABLE"
-                      : item.status.toUpperCase()}
-                  </span>
-                </div>
-
-                <div className={styles.specs}>
-                  {item.specs}
-                </div>
-
-                <div className={styles.actions}>
-                  <button
-                    type="button"
-                    className={styles.buy}
-                    disabled={disabled}
-                    onClick={() =>
-                      handleCheckout(item.id)
-                    }
-                  >
-                    {disabled ? item.status : "Buy"}
-                  </button>
-
-                  <a
-                    href="/contact"
-                    className={styles.questions}
-                  >
-                    Questions
-                  </a>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </section>
-
-      <section className={styles.bottom}>
-        <div className={styles.shipping}>
-          <h2>Shipping</h2>
-          <p>
-            Orders usually ship within 1–5 business days.
-            Tracking provided when available.
-          </p>
+                <span>{product.name}</span>
+                <small>{product.price}</small>
+              </button>
+            ))}
         </div>
-
-        <div className={styles.shipping}>
-          <h2>International</h2>
-          <p>
-            Contact me for international shipping options.
-          </p>
-        </div>
-      </section>
+      )}
     </main>
   );
 }

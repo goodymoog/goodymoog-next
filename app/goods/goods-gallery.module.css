@@ -1,0 +1,113 @@
+.page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 36px 5% 100px;
+  min-height: 65vh;
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 40px;
+}
+
+.heading h1 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 32px;
+}
+
+.filters {
+  display: flex;
+  gap: 24px;
+}
+
+.filters button,
+.back {
+  background: none;
+  border: none;
+  color: #888;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.filters .active {
+  color: #0077cc;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.product {
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  text-align: center;
+}
+
+.product img,
+.detail img {
+  width: 100%;
+  height: auto;
+}
+
+.product img {
+  transition: transform 0.25s ease;
+}
+
+.product:hover img {
+  transform: translateY(-4px);
+}
+
+.product span {
+  display: block;
+  font-family: Georgia, serif;
+  font-size: 19px;
+  margin-top: 16px;
+  color: #222;
+}
+
+.product small {
+  display: block;
+  margin-top: 6px;
+  color: #777;
+  font-size: 13px;
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 60px;
+}
+
+.detail h2 {
+  font-family: Georgia, serif;
+  font-weight: normal;
+  font-size: 28px;
+}
+
+.detail a {
+  color: #0077cc;
+}
+
+@media (max-width: 768px) {
+  .gallery {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .heading {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .detail {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
