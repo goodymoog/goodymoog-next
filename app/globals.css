@@ -214,9 +214,9 @@ a.external::after{
   }
 }
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+
+
+
 
 /* Default site background = white */
 body { background: #fff; }
