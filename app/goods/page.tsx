@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import styles from "./goods-gallery.module.css";
+import GraphitePreorder from "./GraphitePreorder";
 
 const categories = ["All", "Music", "Clothing", "Objects"] as const;
 type Category = (typeof categories)[number];
@@ -28,7 +29,7 @@ const goods = [
     name: "Graphite",
     category: "Objects",
     image: "graphite-player",
-    alt: "Matte graphite music player displaying the New Mexico cover",
+    alt: "Matte graphite music player displaying the Warp Drive cover",
     itemId: null,
     price: null,
   },
@@ -146,7 +147,7 @@ export default function GoodsPage() {
                 {pending === itemId ? "Opening checkout…" : `Buy CD · ${price}`}
               </button>
             ) : (
-              <p className={styles.soon}>Coming soon</p>
+              <GraphitePreorder disabled={pending !== null} />
             )}
             {itemId !== null && failed === itemId && (
               <p className={styles.error} role="alert">
