@@ -35,7 +35,7 @@ export default function PayWhatYouWill({slug,name,downloadUrl,version,requiremen
         } catch {
           if (c.signal.aborted) return;
           setStage("choose");
-          setError("We could not confirm the payment. You can still download free.");
+          setError("We could not confirm the payment. Enter $0 to download without paying.");
         } finally {
           if (!c.signal.aborted) busy.current = false;
         }
@@ -84,7 +84,7 @@ export default function PayWhatYouWill({slug,name,downloadUrl,version,requiremen
       if (new URL(data.url).origin !== "https://checkout.stripe.com") throw new Error("Invalid checkout.");
       window.location.assign(data.url);
     } catch {
-      setError("Couldn't open checkout. Please try again or download free.");
+      setError("Couldn't open checkout. Try again or enter $0.");
       setStage("choose");
       busy.current = false;
     } finally {window.clearTimeout(timeout);activeRequest.current=null;}
@@ -94,8 +94,8 @@ export default function PayWhatYouWill({slug,name,downloadUrl,version,requiremen
     <div className={styles.payment}>
       {stage === "unlocked" ? (
         <>
-          <p className={styles.status} role="status">{paid ? "Thank you for supporting Goodymoog." : `${name} is ready to download.`}</p>
-          <a className={styles.download} href={downloadUrl} download>Download for Mac ↓</a>
+          <p className={styles.status} role="status">{paid ? "Thank you for your support." : "Ready to download."}</p>
+          <a className={styles.download} href={downloadUrl} aria-label={`Download ${name} for Mac`} download>Download for Mac ↓</a>
         </>
       ) : (
         <>
@@ -104,16 +104,12 @@ export default function PayWhatYouWill({slug,name,downloadUrl,version,requiremen
             <div className={styles.row}>
               <div className={styles.amount}>
                 <span aria-hidden="true">$</span>
-                <input id={`price-${slug}`} type="text" inputMode="decimal" aria-label="Amount in US dollars" aria-invalid={!!error} aria-describedby={`hint-${slug}`} value={amount}
+                <input id={`price-${slug}`} type="text" inputMode="decimal" aria-label="Amount in US dollars (zero accepted)" aria-invalid={!!error} value={amount}
                   onChange={e=>setAmount(e.target.value)} disabled={stage!=="choose"} autoComplete="off" maxLength={7}/>
               </div>
               <button className={styles.submit} type="submit" disabled={stage!=="choose"}>
                 {stage==="opening" ? "Opening…" : stage==="checking" ? "Checking…" : "Unlock"}
               </button>
-            </div>
-            <div className={styles.secondary} id={`hint-${slug}`}>
-              <span>Suggested $5 USD</span>
-              {stage === "choose" ? <a href={downloadUrl} download onClick={free}>Download free</a> : <span className={styles.wait}>Download free</span>}
             </div>
           </form>
           {error && <p role="alert" className={styles.error}>{error}</p>}
