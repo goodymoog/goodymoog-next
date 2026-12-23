@@ -67,7 +67,7 @@ export async function POST(request: Request) {
     "payment_method_types[0]": "card",
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "usd",
-    "line_items[0][price_data][unit_amount]": "24900",
+    "line_items[0][price_data][unit_amount]": "7900",
     "line_items[0][price_data][product_data][name]": "Goodymoog Graphite — Pre-order",
     "line_items[0][price_data][product_data][description]": "Includes Warp Drive. This is a pre-order, not ready-to-ship stock.",
     "custom_text[submit][message]": config.terms,
