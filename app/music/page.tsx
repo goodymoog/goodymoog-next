@@ -256,6 +256,7 @@ export default function Home() {
               <h3>Tools</h3>
               <ul className="sidebar-list">
                 <li><a href="/music/equipment">Equipment</a></li>
+                <li><a href="/radio">Radio</a></li>
               </ul>
             </section>
 
@@ -273,8 +274,8 @@ export default function Home() {
                   Balladur
                 </a>
               </li>
-              <li><a href="/radio">Radio</a></li>
-              <li><a href="https://www.goodymoog.com/photos" target="_blank" rel="noreferrer">Photos</a></li>
+              
+              
             </ul>
 
             </section>
