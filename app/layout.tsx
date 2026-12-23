@@ -69,10 +69,12 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         style={{ margin: 0 }}
       >
+        <div className="gm-viewport">
         <Header />
 
         <PersistentRadio><RadioContent /></PersistentRadio>
 {children}
+        </div>
 
         <Footer />
 

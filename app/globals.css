@@ -372,42 +372,39 @@ body { background: #fff; }
   border-radius: 12px;
 }
 
-/* Goodymoog shared footer */
+/* Goodymoog: fill one screen before the footer. */
 html {
-  /* Keep centered content aligned when a route needs a scrollbar. */
   scrollbar-gutter: stable;
 }
 
-body {
+.gm-viewport {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
 }
 
-body > header,
-body > footer {
+.gm-viewport > header {
   flex: none;
 }
 
-body > footer {
-  margin-top: auto;
-}
-
-/* Fill the space between the actual header and footer on full-bleed routes. */
-body > .homePage,
-body > main.gnl {
+/* Extend each full-bleed background all the way to the fold. */
+.gm-viewport > .homePage,
+.gm-viewport > main.gnl {
   flex: 1 0 auto;
   min-height: 0;
 }
 
-body > .homePage {
+.gm-viewport > .homePage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   padding-bottom: 0;
 }
 
-/* Contact sets a scoped minimum and FAQ sets an inline viewport minimum. */
-body > div.pageShell,
-body > main[style*="min-height"][style*="100vh"] {
+/* Contact and FAQ set their own viewport-based minimum sizes. */
+.gm-viewport > div.pageShell,
+.gm-viewport > main[style*="min-height"][style*="100vh"] {
   flex: 1 0 auto;
   min-height: 0 !important;
 }
