@@ -1,0 +1,49 @@
+.root {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1256px;
+  margin: 0 auto;
+  padding: 28px 28px 64px;
+  color: #202122;
+  font: 400 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  min-height: 50vh;
+}
+.root *, .root *::before, .root *::after { box-sizing: border-box; }
+.root a { color: #0678ef; text-decoration: none; }
+.root a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.root a:focus-visible { outline: 2px solid #0678ef; outline-offset: 3px; }
+.breadcrumb { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; color: #676d73; font-size: 14px; }
+.root h1 { margin: 0 0 20px; padding: 0; border: 0; color: #161616; font: 400 28px/1.3 Georgia, "Times New Roman", serif; letter-spacing: normal; }
+.collection { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 38px 26px; }
+.item { min-width: 0; }
+.artLink { display: block; }
+.waveformArt, .genericArt { display: flex; align-items: center; justify-content: center; aspect-ratio: 4/3; overflow: hidden; background: #38464c; }
+.waveformCrop { position: relative; width: 85%; aspect-ratio: 1389/485; overflow: hidden; }
+.waveformCrop img { position: absolute; display: block; width: 143.99%; max-width: none; height: auto; left: -20.59%; top: 0; transform: translateY(-45.94%); }
+.genericArt img { width: 85%; height: 85%; object-fit: contain; }
+.item h2 { font: 400 22px/1.3 Georgia, "Times New Roman", serif; margin: 15px 0 2px; padding: 0; border: 0; }
+.item h2 a { color: #161616; }
+.item p { color: #676d73; font-size: 15px; margin: 0 0 8px; }
+.explore { font-size: 14px; }
+.productHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+.productHead h1 { margin: 0 0 4px; }
+.subtitle { color: #676d73; margin: 0; font-size: 15px; }
+.primaryDownload { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.primaryDownload a { display: inline-block; padding: 8px 16px; background: #202122; color: white; font-size: 15px; text-decoration: none; }
+.primaryDownload a:hover { background: #41474a; color: white; text-decoration: none; }
+.primaryDownload span { color: #676d73; font-size: 13px; }
+.productPreview { margin: 0; }
+.productPreview img { display: block; width: 100%; height: auto; }
+.productPreview figcaption { margin-top: 8px; color: #676d73; font-size: 12px; }
+.specs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 38px; margin-top: 26px; }
+.specs h2 { font: 400 22px/1.3 Georgia, "Times New Roman", serif; border: 0; margin: 0 0 12px; padding: 0; }
+.specs p { font-size: 15px; margin: 0 0 12px; }
+.specs ul { padding: 0 0 0 20px; font-size: 15px; margin: 0; }
+.specs .note { color: #676d73; font-size: 13px; }
+@media(max-width:800px) {
+  .root { padding: 24px 20px 48px; }
+  .collection { grid-template-columns: 1fr; }
+  .productHead { align-items: flex-start; flex-direction: column; gap: 16px; }
+  .primaryDownload { align-items: flex-start; }
+  .specs { grid-template-columns: 1fr; gap: 24px; }
+}

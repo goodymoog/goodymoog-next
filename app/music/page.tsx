@@ -253,6 +253,13 @@ export default function Home() {
 
             </section>
             <section className={styles.directorySection}>
+              <h3>Tools</h3>
+              <ul className="sidebar-list">
+                <li><a href="/music/equipment">Equipment</a></li>
+              </ul>
+            </section>
+
+            <section className={styles.directorySection}>
             <h3>More Art</h3>
             <ul className="sidebar-list">
               <li><a href="https://www.goodymoog.com/art" target="_blank" rel="noreferrer">Art Portfolio</a></li>
