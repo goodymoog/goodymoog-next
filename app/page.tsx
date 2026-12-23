@@ -34,3 +34,22 @@ export default function Home() {
     </div>
   );
 }
+
+// Goodymoog SEO — managed metadata
+export const metadata: import("next").Metadata = {
+  title: { absolute: "Goodymoog" },
+  description: "An independent archive of music, art, radio, equipment and goods.",
+  alternates: { canonical: "https://www.goodymoog.com/" },
+  openGraph: {
+    type: "website",
+    siteName: "Goodymoog",
+    title: "Goodymoog",
+    description: "An independent archive of music, art, radio, equipment and goods.",
+    url: "https://www.goodymoog.com/",
+  },
+  twitter: {
+    card: "summary",
+    title: "Goodymoog",
+    description: "An independent archive of music, art, radio, equipment and goods.",
+  },
+};

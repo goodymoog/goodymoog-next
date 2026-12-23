@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
+const goodymoogPreviousMetadata: Metadata = {
   title: "FAQ | Goodymoog Records",
   description:
     "Learn more about Goodymoog Records, the creative project of Théo, a producer and rapper from Los Angeles.",
@@ -97,3 +97,25 @@ export default function FAQPage() {
     </>
   );
 }
+
+// Goodymoog SEO — managed metadata
+export const metadata: import("next").Metadata = {
+  ...(goodymoogPreviousMetadata),
+  title: { absolute: "FAQ" },
+  description: "Frequently asked questions.",
+  alternates: { ...(goodymoogPreviousMetadata.alternates), canonical: "https://www.goodymoog.com/faq" },
+  openGraph: {
+    ...(goodymoogPreviousMetadata.openGraph),
+    type: "website",
+    siteName: "Goodymoog",
+    title: "FAQ",
+    description: "Frequently asked questions.",
+    url: "https://www.goodymoog.com/faq",
+  },
+  twitter: {
+    ...(goodymoogPreviousMetadata.twitter),
+    card: "summary",
+    title: "FAQ",
+    description: "Frequently asked questions.",
+  },
+};

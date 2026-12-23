@@ -1,7 +1,7 @@
 import ReleaseMeta from "./ReleaseMeta";
 import SpinningAlbumVideo from "./SpinningAlbumVideo";
 import styles from "./music.module.css";
-export const metadata = {
+const goodymoogPreviousMetadata: import("next").Metadata = {
   // title: "Music",
   description:
     "Explore Goodymoog’s latest releases, albums, and sound experiments.",
@@ -295,3 +295,25 @@ export default function Home() {
     </div>
   );
 }
+
+// Goodymoog SEO — managed metadata
+export const metadata: import("next").Metadata = {
+  ...(goodymoogPreviousMetadata),
+  title: { absolute: "Music" },
+  description: "Albums, tracks and releases.",
+  alternates: { ...(goodymoogPreviousMetadata.alternates), canonical: "https://www.goodymoog.com/music" },
+  openGraph: {
+    ...(goodymoogPreviousMetadata.openGraph),
+    type: "website",
+    siteName: "Goodymoog",
+    title: "Music",
+    description: "Albums, tracks and releases.",
+    url: "https://www.goodymoog.com/music",
+  },
+  twitter: {
+    ...(goodymoogPreviousMetadata.twitter),
+    card: "summary",
+    title: "Music",
+    description: "Albums, tracks and releases.",
+  },
+};

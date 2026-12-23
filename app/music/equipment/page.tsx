@@ -2,7 +2,7 @@ import Link from "next/link";
 import { equipment } from "./equipment";
 import styles from "./equipment.module.css";
 
-export const metadata = {
+const goodymoogPreviousMetadata: import("next").Metadata = {
   title: "Equipment",
   description: "Music software and audio tools by Goodymoog.",
 };
@@ -39,3 +39,25 @@ export default function EquipmentPage() {
     </main>
   );
 }
+
+// Goodymoog SEO — managed metadata
+export const metadata: import("next").Metadata = {
+  ...(goodymoogPreviousMetadata),
+  title: { absolute: "Equipment" },
+  description: "Music production software and audio tools.",
+  alternates: { ...(goodymoogPreviousMetadata.alternates), canonical: "https://www.goodymoog.com/music/equipment" },
+  openGraph: {
+    ...(goodymoogPreviousMetadata.openGraph),
+    type: "website",
+    siteName: "Goodymoog",
+    title: "Equipment",
+    description: "Music production software and audio tools.",
+    url: "https://www.goodymoog.com/music/equipment",
+  },
+  twitter: {
+    ...(goodymoogPreviousMetadata.twitter),
+    card: "summary",
+    title: "Equipment",
+    description: "Music production software and audio tools.",
+  },
+};

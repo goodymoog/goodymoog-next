@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata = {
+const goodymoogPreviousMetadata: import("next").Metadata = {
   metadataBase: new URL("https:" + "//" + "www.goodymoog.com"),
   title: {
     default: "Goodymoog",
@@ -107,3 +107,24 @@ export default function RootLayout({
     </html>
   );
 }
+
+// Goodymoog SEO — managed metadata
+export const metadata: import("next").Metadata = {
+  ...(goodymoogPreviousMetadata),
+  metadataBase: new URL("https://www.goodymoog.com"),
+  title: "Goodymoog",
+  description: "An independent archive of music, art, radio, equipment and goods.",
+  openGraph: {
+    ...(goodymoogPreviousMetadata.openGraph),
+    type: "website",
+    siteName: "Goodymoog",
+    title: "Goodymoog",
+    description: "An independent archive of music, art, radio, equipment and goods.",
+  },
+  twitter: {
+    ...(goodymoogPreviousMetadata.twitter),
+    card: "summary",
+    title: "Goodymoog",
+    description: "An independent archive of music, art, radio, equipment and goods.",
+  },
+};
