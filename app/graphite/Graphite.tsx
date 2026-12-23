@@ -186,14 +186,14 @@ export default function Graphite() {
         <div className={css.intro}>
           <div>
             <h1 id="graphite-heading">Graphite</h1>
-            <p>A pocket music player with a replaceable battery. Each cartridge holds a collection of albums. AI collections group songs by tempo and energy, leaving each album in its original order.</p>
+            <p>A pocket music player with a replaceable battery. Each cartridge holds a collection of albums. Smart collections group songs by tempo and energy, leaving each album in its original order.</p>
             <div className={css.links}>
             <a className={css.action} href="#deconstruct" onClick={e => {
               if (window.location.hash === "#deconstruct") { e.preventDefault(); showSection(); }
             }}>Deconstruct Graphite <span aria-hidden="true">↑</span></a>
             <a className={css.action} href="#organize" onClick={e => {
               if (window.location.hash === "#organize") { e.preventDefault(); showSection(); }
-            }}>Try AI collections <span aria-hidden="true">↑</span></a>
+            }}>Try Smart collections <span aria-hidden="true">↑</span></a>
             </div>
           </div>
           <Link className={css.order} href="/goods#graphite">Pre-order on Goods <span aria-hidden="true">→</span></Link>
@@ -204,7 +204,7 @@ export default function Graphite() {
           ))}
         </div>
         <div className={css.note}>
-          <p>AI collections use sample track data. The parts shop uses sample prices and accepts no payments.</p>
+          <p>Smart collections use sample track data. The parts shop uses sample prices and accepts no payments.</p>
           <a href="#parts" onClick={e => {
             if (window.location.hash === "#parts") { e.preventDefault(); showSection(); }
           }}>Explore demo parts <span aria-hidden="true">↑</span></a>

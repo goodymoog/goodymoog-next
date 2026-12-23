@@ -131,12 +131,8 @@ export default function GoodsPage() {
             {itemId === null ? (
               <a href="/graphite" aria-label="Explore the Graphite player"
                 className={`${styles.photo} ${styles.playerLink}`}>
-                <picture>
-                  <source media="(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
-                    srcSet="/images/goods/graphite-turn.webp" />
-                  <Image className={styles.player} src={`/images/goods/${image}.webp`}
-                    width={576} height={660} alt={alt} loading="eager" unoptimized />
-                </picture>
+                <Image className={styles.player} src={`/images/goods/${image}.webp`}
+                  width={576} height={660} alt={alt} loading="eager" unoptimized />
               </a>
             ) : (
               <Image

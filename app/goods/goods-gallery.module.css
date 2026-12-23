@@ -199,7 +199,7 @@
   color: inherit;
   -webkit-tap-highlight-color: transparent;
 }
-.playerLink picture {
+.playerLink .player {
   display: block;
   width: 62%;
   margin-top: -4%;
@@ -207,25 +207,10 @@
 }
 .player {
   display: block;
-  width: 100%;
   height: auto;
   aspect-ratio: 576 / 660;
   object-fit: cover;
   object-position: left center;
-}
-/* Each integer selects one complete render, including when a turn reverses. */
-@property --gm-goods-frame {
-  syntax: "<integer>";
-  initial-value: 0;
-  inherits: false;
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .player {
-    aspect-ratio: 460 / 528;
-    object-position: calc(var(--gm-goods-frame, 0) * 100% / 14) center;
-    transition: --gm-goods-frame 460ms cubic-bezier(.34, .08, .23, 1);
-  }
-  .playerLink:is(:hover, :focus-visible) .player { --gm-goods-frame: 14; }
 }
 .graphite a:focus-visible { outline: 2px solid #0670cd; outline-offset: 2px; }
 .actions {
