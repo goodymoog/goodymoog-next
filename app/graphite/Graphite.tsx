@@ -6,7 +6,6 @@ import css from "./graphite.module.css";
 
 const movies = [
   { file: "collection", name: "Cartridges and albums", length: 37.5 },
-  { file: "battery", name: "Replacing the battery", length: 18.4 },
 ] as const;
 const base = "/graphite-player";
 const clock = (n: number) => Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
@@ -146,15 +145,13 @@ export default function Graphite() {
   useEffect(() => {
     const frame = player.current;
     if (!frame) return;
-    const fit = () => {
-      const top = Math.round(frame.getBoundingClientRect().top + window.scrollY);
-      frame.style.setProperty("--masthead", Math.min(Math.max(0, top), 145) + "px");
-    };
     function receive(event: MessageEvent) {
       if (event.origin !== window.location.origin || event.source !== frame?.contentWindow) return;
       if (event.data?.graphite === "playing") pauseFilms();
       if (event.data?.graphite === "ready") showSection();
-      if (event.data?.graphite === "assembled" && ["#inside", "#deconstruct"].includes(window.location.hash)) {
+      const action = event.data?.graphite;
+      if ((action === "assembled" && ["#inside", "#deconstruct"].includes(window.location.hash)) ||
+          (action === "repaired" && window.location.hash === "#repair")) {
         window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
       }
       if (event.data?.graphite === "films") {
@@ -162,25 +159,18 @@ export default function Graphite() {
         else document.getElementById("films")?.scrollIntoView();
       }
     }
-    fit();
-    const observer = new ResizeObserver(fit);
-    const masthead = document.querySelector("header");
-    if (masthead) observer.observe(masthead);
     window.addEventListener("message", receive);
     window.addEventListener("hashchange", showSection);
-    window.addEventListener("resize", fit);
     showSection();
     return () => {
-      observer.disconnect();
       window.removeEventListener("message", receive);
       window.removeEventListener("hashchange", showSection);
-      window.removeEventListener("resize", fit);
     };
   }, []);
 
   return (
     <main className={css.page}>
-      <iframe ref={player} src={base + "/index.html"} title="Interactive Graphite music player"
+      <iframe ref={player} src={base + "/index.html?v=inline-repair"} title="Interactive Graphite music player"
         className={css.player} allow="fullscreen" allowFullScreen />
       <section id="films" className={css.details} aria-labelledby="graphite-heading">
         <div className={css.intro}>
