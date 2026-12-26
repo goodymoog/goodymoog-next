@@ -1575,7 +1575,7 @@ localize();
 el('languages').onchange=e=>{langPick=codes.indexOf(e.target.value);setLocale(langPick);e.target.blur()};
 Object.assign(demo[1].tracks[0],{url:'./assets/platform.wav',format:'WAV',channels:2,bits:16,sampleRate:48000,bytes:4608044,index:1});
 refresh();
-Promise.all([document.fonts.load('700 36px DM'),document.fonts.load('400 26px DM'),document.fonts.load('400 22px Mono'),...(lang===6?[document.fonts.load('400 26px Greek','Ελληνικά'),document.fonts.load('700 30px Greek','Ελληνικά')]:[]),reference.decode()]).catch(()=>{}).finally(()=>{
+const firstGlassPaint=Promise.all([document.fonts.load('700 36px DM'),document.fonts.load('400 26px DM'),document.fonts.load('400 22px Mono'),...(lang===6?[document.fonts.load('400 26px Greek','Ελληνικά'),document.fonts.load('700 30px Greek','Ελληνικά')]:[]),reference.decode()]).catch(()=>{}).finally(()=>{
  prints.clear();draw(performance.now());requestAnimationFrame(tick);
 
 });
@@ -2662,7 +2662,8 @@ window.graphiteRepair={openLink:()=>begin(triggers[0],true),finish,get active(){
    if(!reduce.matches)for(const j of arc(origin,12))stills.push(imageSlot(j));
    else stills.push(imageSlot(12));
    try{
-     await Promise.all(stills.map(img=>img.decode().catch(()=>{if(!img.naturalWidth)throw Error('image')})));
+     // A cold deep link can start before the art and fonts have reached the screen.
+     await Promise.all([firstGlassPaint, ...stills.map(img=>img.decode().catch(()=>{if(!img.naturalWidth)throw Error('image')}))]);
      if(id!==request||!active)return;
      loaded=true;motion(1);
    }catch{

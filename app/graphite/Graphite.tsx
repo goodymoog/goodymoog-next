@@ -170,34 +170,79 @@ export default function Graphite() {
 
   return (
     <main className={css.page}>
-      <iframe ref={player} src={base + "/index.html?v=inline-repair"} title="Interactive Graphite music player"
+      <iframe ref={player} src={base + "/index.html?v=glass-2"} title="Interactive Graphite music player"
         className={css.player} allow="fullscreen" allowFullScreen />
-      <section id="films" className={css.details} aria-labelledby="graphite-heading">
-        <div className={css.intro}>
-          <div>
-            <h1 id="graphite-heading">Graphite</h1>
-            <p>A pocket music player with a replaceable battery. Each cartridge holds a collection of albums. Smart collections group songs by tempo and energy, leaving each album in its original order.</p>
-            <div className={css.links}>
-            <a className={css.action} href="#deconstruct" onClick={e => {
-              if (window.location.hash === "#deconstruct") { e.preventDefault(); showSection(); }
-            }}>Deconstruct Graphite <span aria-hidden="true">↑</span></a>
-            <a className={css.action} href="#organize" onClick={e => {
-              if (window.location.hash === "#organize") { e.preventDefault(); showSection(); }
-            }}>Try Smart collections <span aria-hidden="true">↑</span></a>
+      <section className={css.sides} aria-labelledby="graphite-heading">
+        <div id="sand" className={css.dunes}>
+          <picture>
+            <source media="(max-width: 680px) and (orientation: portrait)" srcSet="/graphite-away/Sand-mobile.webp"/>
+            <img alt="Graphite playing Del Mar by Ada North, nestled into ripples of sunlit sand." width="2400" height="1238" src="/graphite-away/Sand.webp" />
+          </picture>
+          <div className={css.opening}>
+            <h1 id="graphite-heading"><span className={css.spoken}>Graphite. </span>A little less noise. <br/><em>A lot more music.</em></h1>
+            <p>Slide in a cartridge, choose an album<br/>and press play.</p>
+            <div className={css.offer}>
+              <Link className={css.buy} href="/goods#graphite">Pre-order Graphite <span aria-hidden="true">·</span> $79</Link>
+              <span>Includes <em>Warp Drive</em></span>
             </div>
           </div>
-          <Link className={css.order} href="/goods#graphite">Pre-order on Goods <span aria-hidden="true">→</span></Link>
         </div>
-        <div ref={films} className={css.films}>
-          {movies.map(movie => (
-            <Film key={movie.file} movie={movie} onStart={v => { pauseFilms(v); send("pause"); }} />
-          ))}
-        </div>
-        <div className={css.note}>
-          <p>Smart collections use sample track data. The parts shop uses sample prices and accepts no payments.</p>
-          <a href="#parts" onClick={e => {
-            if (window.location.hash === "#parts") { e.preventDefault(); showSection(); }
-          }}>Explore demo parts <span aria-hidden="true">↑</span></a>
+        <div className={css.chapters}>
+          <div className={css.scenes}>
+            <figure id="photos" className={css.listening}>
+              <img src="/graphite-away/Graphite-Understory.webp"
+                srcSet="/graphite-away/Graphite-Understory-960.webp 960w, /graphite-away/Graphite-Understory.webp 1920w"
+                sizes="(max-width: 760px) 90vw, (max-width: 1560px) 30vw, 452px" alt="Blue and violet light catches the edge of Graphite and the tips of the green moss."
+                width="1920" height="1200" loading="lazy" decoding="async" />
+              <figcaption>
+                <h2>Leave your phone behind.</h2>
+                <p>Your albums live on a cartridge. You can listen even where there’s no signal.</p>
+              </figcaption>
+            </figure>
+            <figure id="train" className={css.listening}>
+              <img src="/graphite-away/Graphite-Turquoise.webp"
+                srcSet="/graphite-away/Graphite-Turquoise-960.webp 960w, /graphite-away/Graphite-Turquoise.webp 1920w"
+                sizes="(max-width: 760px) 90vw, (max-width: 1560px) 30vw, 452px" alt="Graphite rests on a turquoise train seat, its orange album cover reflected in the window."
+                width="1920" height="1200" loading="lazy" decoding="async" />
+              <figcaption>
+                <h2>Bring your headphones.</h2>
+                <p>Plug into the 3.5 mm jack or pair your Bluetooth headphones for the ride home.</p>
+              </figcaption>
+            </figure>
+            <figure id="backpack" className={css.listening}>
+              <img src="/graphite-away/Graphite-Daypack.webp"
+                srcSet="/graphite-away/Graphite-Daypack-960.webp 960w, /graphite-away/Graphite-Daypack.webp 1920w"
+                sizes="(max-width: 760px) 90vw, (max-width: 1560px) 30vw, 452px" alt="Graphite is secured to a turquoise backpack strap by four black loops, with a sunlit forest beyond."
+                width="1920" height="1200" loading="lazy" decoding="async" />
+              <figcaption>
+                <h2>Keep the player.</h2>
+                <p>When the battery wears out, undo four screws and replace it yourself.</p>
+              </figcaption>
+            </figure>
+          </div>
+          <div id="films" className={css.watch}>
+            <div className={css.last}>
+              <a className={css.powered} href="/srnd-snd">
+                Powered by <img src="/graphite-away/Srnd-Snd.svg" alt="Srnd Snd" width="102" height="20" />
+              </a>
+              <h2>Your albums, in order.</h2>
+              <p>Play an album from the first track to the last. Smart collections let you explore songs by tempo and energy without changing the original tracklist.</p>
+              <Link className={css.buy} href="/goods#graphite">Pre-order Graphite <span aria-hidden="true">·</span> $79</Link>
+              <div className={css.extras}>
+                <a href="#deconstruct" onClick={e => {if(location.hash === "#deconstruct"){e.preventDefault();showSection();}}}>Deconstruct Graphite</a>
+                <a href="#organize" onClick={e => {if(location.hash === "#organize"){e.preventDefault();showSection();}}}>Try Smart collections</a>
+              </div>
+            </div>
+            <div ref={films} className={css.films}>
+              {movies.map(movie => (
+                <Film key={movie.file} movie={movie} onStart={v => { pauseFilms(v); send("pause"); }} />
+              ))}
+            </div>
+          </div>
+          <div className={css.note}>
+           <p>The backpack mount is a concept. Smart collections and the parts shop use sample data. The parts shop accepts no payments.</p>
+           <a href="#parts" onClick={e => { if(location.hash === '#parts'){ e.preventDefault(); showSection(); } }}>Explore demo parts</a>
+          </div>
         </div>
       </section>
     </main>
