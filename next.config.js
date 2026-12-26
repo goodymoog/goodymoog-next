@@ -1,3 +1,16 @@
+// Public pages are statically generated and Next emits inline boot scripts.
+// Keep those pages static and reserve per-request nonces for the private archive.
+const publicPolicy = [
+  "frame-ancestors 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "form-action 'self' https://buttondown.com https://*.buttondown.com",
+  "frame-src 'self' https://goodymoog.github.io https://www.youtube.com https://www.youtube-nocookie.com",
+  "script-src-attr 'none'",
+  "script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com" +
+    (process.env.NODE_ENV === "development" ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""),
+].join("; ");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
@@ -17,6 +30,11 @@ const nextConfig = {
         // Harmonics records audio on this origin with the user's permission.
         { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=(self)" },
       ],
+    }, {
+      // Standalone games and the embedded player have separate script runtimes.
+      // The archive gets its own, stricter response headers from proxy.ts.
+      source: "/((?!memos(?:/|$)|api(?:/|$)|_next(?:/|$)|balladur(?:/|$)|game(?:/|$)|graphite-player(?:/|$)).*)",
+      headers: [{ key: "Content-Security-Policy", value: publicPolicy }],
     }];
   },
 };

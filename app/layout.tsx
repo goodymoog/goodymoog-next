@@ -6,6 +6,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "./components/Footer";
 import { Analytics } from '@vercel/analytics/next';
+import SiteDocument from "./SiteDocument";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -69,37 +70,40 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         style={{ margin: 0 }}
       >
-        <div className="gm-viewport">
-        <Header />
+        <SiteDocument
+          header={<>
+            <Header />
+            <PersistentRadio><RadioContent /></PersistentRadio>
+          </>}
+          footer={<>
+            <Footer />
 
-        <PersistentRadio><RadioContent /></PersistentRadio>
-{children}
-        </div>
-
-        <Footer />
-
-        {/* Structured Data */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "MusicGroup",
-              "name": "Goodymoog",
-              "url": "https://www.goodymoog.com",
-              "founder": {
-                "@type": "Person",
-                "name": "Théo"
-              },
-              "sameAs": [
-                "https://www.instagram.com/goodymoog",
-                "https://open.spotify.com/artist/0uplUm0m3nTzTrfj6aLRoS",
-                "https://www.youtube.com/@goodymoog"
-              ]
-            }),
-          }}
-        />
-        <Analytics />
+            {/* Structured Data */}
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify({
+                  "@context": "https://schema.org",
+                  "@type": "MusicGroup",
+                  "name": "Goodymoog",
+                  "url": "https://www.goodymoog.com",
+                  "founder": {
+                    "@type": "Person",
+                    "name": "Théo"
+                  },
+                  "sameAs": [
+                    "https://www.instagram.com/goodymoog",
+                    "https://open.spotify.com/artist/0uplUm0m3nTzTrfj6aLRoS",
+                    "https://www.youtube.com/@goodymoog"
+                  ]
+                }),
+              }}
+            />
+            <Analytics />
+          </>}
+        >
+          {children}
+        </SiteDocument>
       </body>
 
 

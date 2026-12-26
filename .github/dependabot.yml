@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    # This limit applies only to routine version updates.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      framework:
+        patterns: ["next", "eslint-config-next", "react", "react-dom", "@types/react", "@types/react-dom"]
+      storage:
+        patterns: ["@aws-sdk/*"]
+      maintenance:
+        patterns: ["*"]
+      # Enable Dependabot alerts and security updates in the repository settings.
+      runtime-security:
+        applies-to: security-updates
+        dependency-type: production
+      tooling-security:
+        applies-to: security-updates
+        dependency-type: development

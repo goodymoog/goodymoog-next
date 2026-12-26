@@ -1,3 +1,4 @@
+import { trustedOrigin, isJson, smallJson, rateLimit } from "../../../lib/request-guard";
 import Stripe from "stripe";
 
 export const runtime = "nodejs";
@@ -16,37 +17,20 @@ function json(data: { url: string } | { error: string }, status = 200) {
   });
 }
 
-function siteOrigin(request: Request) {
-  const url = new URL(request.url);
-  const hosts = [
-    "goodymoog.com", "www.goodymoog.com", "goodymoog-next.vercel.app",
-    process.env.VERCEL_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL,
-  ];
-  const local = process.env.NODE_ENV !== "production" &&
-    ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
-  if (!local && (url.protocol !== "https:" || !hosts.includes(url.host))) return null;
-  if (request.headers.get("origin") !== url.origin ||
-      request.headers.get("sec-fetch-site") === "cross-site") return null;
-  return url.origin;
-}
-
 export async function POST(request: Request) {
-  const origin = siteOrigin(request);
+  const origin = trustedOrigin(request);
   if (!origin) return json({ error: "Invalid request." }, 403);
-  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json")
-    return json({ error: "Expected JSON." }, 415);
-  if (Number(request.headers.get("content-length")) > 1024)
-    return json({ error: "Request too large." }, 413);
-
-  let price: string | undefined;
-  try {
-    const raw = await request.text();
-    if (raw.length > 1024) return json({ error: "Request too large." }, 413);
-    const itemId = JSON.parse(raw)?.itemId;
-    if (typeof itemId === "string") price = prices.get(itemId);
-  } catch {
-    return json({ error: "Invalid request." }, 400);
-  }
+  if (!isJson(request)) return json({ error: "Expected JSON." }, 415);
+  const parsed = await smallJson(request, 1024);
+  if (parsed.status !== 200)
+    return json(
+      { error: parsed.status === 413 ? "Request too large." : "Invalid request." },
+      parsed.status,
+    );
+  const blocked = await rateLimit(request, "checkout");
+  if (blocked) return blocked;
+  const { itemId } = parsed.value;
+  const price = typeof itemId === "string" ? prices.get(itemId) : undefined;
   if (!price) return json({ error: "Invalid item." }, 400);
 
   const secretKey = process.env.STRIPE_SECRET_KEY?.trim();
@@ -61,8 +45,14 @@ export async function POST(request: Request) {
     });
     if (!session.url) return json({ error: "Checkout unavailable." }, 503);
     const url = new URL(session.url);
-    if (url.protocol !== "https:" || url.host !== "checkout.stripe.com" ||
-        url.pathname === "/" || url.username || url.password) return json({ error: "Checkout unavailable." }, 503);
+    if (
+      url.protocol !== "https:" ||
+      url.host !== "checkout.stripe.com" ||
+      url.pathname === "/" ||
+      url.username ||
+      url.password
+    )
+      return json({ error: "Checkout unavailable." }, 503);
     return json({ url: url.href });
   } catch {
     return json({ error: "Checkout unavailable." }, 503);

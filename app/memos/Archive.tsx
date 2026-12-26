@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useRef, useState, type FormEvent, type CSSProperties, type ReactNode, type DragEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type CSSProperties, type ReactNode, type DragEvent } from 'react';
 import styles from './archive.module.css';
 type Folder={owner_id?:string;id:string;parent_id:string|null;name:string;color_hex:string|null;revision:number;trashed_at:string|null};
 type Track={owner_id?:string;id:string;original_filename?:string;folder_id:string|null;name:string;recorded_at:string;duration_seconds:number;extension:string;byte_count:number;revision:number;trashed_at:string|null;favorite:boolean;notes:string;purged_at?:string|null;purge_done?:boolean};
@@ -83,10 +83,6 @@ function FolderOptions({name,actions}:{name:string;actions:FolderAction[]}){
   </div>;
 }
 function Modal({title,onClose,busy,error,children}:{title:string;onClose:()=>void;busy:boolean;error:string;children:ReactNode}){const ref=useRef<HTMLDialogElement>(null);useEffect(()=>{const d=ref.current;if(d&&!d.open)d.showModal();return()=>{if(d?.open)d.close();};},[]);return <dialog ref={ref} className={styles.dialog} aria-label={title} onCancel={e=>{e.preventDefault();if(!busy)onClose();}} onClick={e=>{if(e.target===e.currentTarget&&!busy)onClose();}}><div className={styles.dialogBody}><div className={styles.dialogHeader}><h2>{title}</h2><button className={styles.iconButton} aria-label="Close dialog" disabled={busy} onClick={onClose}><Glyph name="close"/></button></div>{children}{error&&<p className={styles.error} role="alert">{error}</p>}</div></dialog>;}
-async function api(action:string,fields:Record<string,unknown>={}){
-  const r=await fetch('/api/memos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...fields}),cache:'no-store'});
-  const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error||'Request failed.'),{status:r.status});return j;
-}
 // Keep folder IDs authoritative, including when names are duplicated.
 function moveOptions(folders:Folder[]){
   const byID=new Map(folders.map(f=>[f.id,f]));
@@ -100,22 +96,83 @@ function moveOptions(folders:Folder[]){
   return options.sort((a,b)=>a.path.localeCompare(b.path)||a.id.localeCompare(b.id)).map(f=>({...f,path:(counts.get(f.path)||0)>1?`${f.path} · ${f.id.slice(0,8)}`:f.path}));
 }
 function duration(blob:Blob){return new Promise<number>(resolve=>{const u=URL.createObjectURL(blob),a=new Audio();let finished=false;const done=(v:number)=>{if(finished)return;finished=true;clearTimeout(t);a.removeAttribute('src');a.load();URL.revokeObjectURL(u);resolve(Number.isFinite(v)&&v>=0?v:0);};const t=setTimeout(()=>done(0),4000);a.preload='metadata';a.onloadedmetadata=()=>done(a.duration);a.onerror=()=>done(0);a.src=u;});}
+const logoutKey='goodymoog.memos.locked';
+type ResetReason='logout'|'expired'|'other-tab'|'restore';
+
+function lockedLocally(){
+  try{return localStorage.getItem(logoutKey)!==null;}catch{return false;}
+}
+
+function retryDelay(value:string|null){
+  if(!value)return 60000;
+  const ms=/^\d+$/.test(value)?Number(value)*1000:Date.parse(value)-Date.now();
+  return Number.isFinite(ms)?Math.max(1000,Math.min(ms,86400000)):60000;
+}
+
+function archiveRequest(action:string,fields:Record<string,unknown>,signal:AbortSignal){
+  return fetch('/api/memos',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...fields}),
+    signal,keepalive:action==='logout',cache:'no-store',credentials:'same-origin',mode:'same-origin',
+    redirect:'error',referrerPolicy:'no-referrer',
+  });
+}
+
+// Only an unsaved local draft survives a session change. Keep it in this tab's
+// memory and render it only after the archive owner has signed in again.
+function useDraft(){
+  const [pending,setPending]=useState<Pending|null>(null),[title,setTitle]=useState('');
+  const [version,setVersion]=useState(''),[songStatus,setSongStatus]=useState('');
+  return {pending,setPending,title,setTitle,version,setVersion,songStatus,setSongStatus};
+}
+
 export default function Archive(){
-  const [data,setData]=useState<Data|null>(null),[initial,setInitial]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+  const draft=useDraft();
+  const [state,setState]=useState({id:0,check:true,signingOut:false,notice:''});
+  const reset=useCallback(async(reason:ResetReason)=>{
+    const signingOut=reason==='logout';
+    const notice=reason==='expired'?'Your session ended. Sign in again.':'';
+    setState(previous=>({id:previous.id+1,check:reason==='restore',signingOut,notice}));
+    if(!signingOut)return;
+    // Lock all open tabs immediately, even if the server is unreachable.
+    try{localStorage.setItem(logoutKey,crypto.randomUUID());}catch{}
+    try{const bc=new BroadcastChannel(logoutKey);bc.postMessage('lock');bc.close();}catch{}
+    let warning='';
+    try{
+      const response=await archiveRequest('logout',{},AbortSignal.timeout(12000));
+      if(!response.ok)throw new Error();
+    }catch{
+      warning='This tab is locked. Server sign-out could not be confirmed. Clear site data on a shared device.';
+    }
+    setState(previous=>({...previous,signingOut:false,notice:warning}));
+  },[]);
+  return <ArchiveSession key={state.id} {...state} reset={reset} draft={draft}/>;
+}
+
+function ArchiveSession({check,signingOut,notice,reset,draft}:{
+  check:boolean;signingOut:boolean;notice:string;reset:(reason:ResetReason)=>Promise<void>;draft:ReturnType<typeof useDraft>;
+}){
+  const [data,setData]=useState<Data|null>(null),[initial,setInitial]=useState(check),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   const [email,setEmail]=useState(''),[password,setPassword]=useState('');
   const [current,setCurrent]=useState<string|null>(null),[view,setView]=useState<'projects'|'all'|'unfiled'|'trash'|'favorites'>('projects'),[search,setSearch]=useState('');
   const [dragging,setDragging]=useState(false),[dropFolder,setDropFolder]=useState<string|null>(null),[settingsOpen,setSettingsOpen]=useState(false);
   const [newFolder,setNewFolder]=useState(false),[folderName,setFolderName]=useState(''),[color,setColor]=useState(palette[0]);
   const [editing,setEditing]=useState<Track|null>(null),[editName,setEditName]=useState(''),[editFolder,setEditFolder]=useState<string|null>(null),[editNotes,setEditNotes]=useState(''),[editVersion,setEditVersion]=useState(''),[editStatus,setEditStatus]=useState('');
   const [folderEdit,setFolderEdit]=useState<Folder|null>(null),[editParent,setEditParent]=useState<string|null>(null),[folderDelete,setFolderDelete]=useState<Folder|null>(null);
-  const [pending,setPending]=useState<Pending|null>(null),[title,setTitle]=useState(''),[status,setStatus]=useState(''),[version,setVersion]=useState(''),[songStatus,setSongStatus]=useState('');
+  const {pending,setPending,title,setTitle,version,setVersion,songStatus,setSongStatus}=draft;
+  const [status,setStatus]=useState('');
   const [recording,setRecording]=useState(false),[elapsed,setElapsed]=useState(0),[channels,setChannels]=useState('1'),[capture,setCapture]=useState('');
   const [emptyConfirm,setEmptyConfirm]=useState(false);
   const [dismissedState,setDismissedState]=useState<{key:string|null;ids:string[]}>({key:null,ids:[]});
   const ownerKey=dismissalKey(data);
-  const dismissed=dismissedState.key===ownerKey?dismissedState.ids:[];
+  const savedDismissals=useMemo(()=>{
+    if(ownerKey)try{
+      const stored:unknown=JSON.parse(localStorage.getItem(ownerKey)||'[]');
+      if(Array.isArray(stored))return stored.filter((v):v is string=>typeof v==='string');
+    }catch{}
+    return [];
+  },[ownerKey]);
+  const dismissed=dismissedState.key===ownerKey?dismissedState.ids:savedDismissals;
   const deletedFolders=recoverableFolders(data?.folders||[],dismissed);
-  useEffect(()=>{let ids:string[]=[];if(ownerKey)try{const stored:unknown=JSON.parse(localStorage.getItem(ownerKey)||'[]');if(Array.isArray(stored))ids=stored.filter((v):v is string=>typeof v==='string');}catch{}setDismissedState({key:ownerKey,ids});},[ownerKey]);
   function dismissFolders(folders:Folder[]){
     if(!ownerKey){setError('Folder dismissal requires a verified archive owner. Refresh and try again.');return false;}
     const next=[...new Set([...dismissed,...folders.filter(f=>f.trashed_at).map(tombstoneKey)])];
@@ -126,17 +183,136 @@ export default function Archive(){
   useEffect(()=>{const close=(e:MouseEvent)=>{document.querySelectorAll<HTMLDetailsElement>('.gm-archive details.h-menu[open]').forEach(d=>{if(e.target instanceof Node&&!d.contains(e.target))d.open=false;});};const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')document.querySelectorAll<HTMLDetailsElement>('.gm-archive details.h-menu[open]').forEach(d=>{d.open=false;d.querySelector('summary')?.focus();});};document.addEventListener('click',close);document.addEventListener('keydown',escape);return()=>{document.removeEventListener('click',close);document.removeEventListener('keydown',escape);};},[]);
 
   const [moving,setMoving]=useState<Track|null>(null),[moveDestination,setMoveDestination]=useState<string|null>(null);
-  const storageBytes=useMemo(()=>data?cloudStorageBytes(data.recordings):0,[data?.recordings]);
+  const storageBytes=useMemo(()=>data?cloudStorageBytes(data.recordings):0,[data]);
   const destinations=useMemo(()=>moveOptions(data?.folders||[]),[data?.folders]);
   const internalDrag=useRef<Track|null>(null);
   const exportLinks=useRef(new Map<string,{url:string;until:number}>());
   const exportLoading=useRef(new Map<string,Promise<string>>());
   const [active,setActive]=useState<Track|null>(null),[playing,setPlaying]=useState(false),[position,setPosition]=useState(0),[total,setTotal]=useState(0);
   const audio=useRef<HTMLAudioElement|null>(null),rec=useRef<MediaRecorder|null>(null),stream=useRef<MediaStream|null>(null),started=useRef(0),fileInput=useRef<HTMLInputElement|null>(null),playGeneration=useRef(0),importDestination=useRef<string|null>(null);
+  const playbackUntil=useRef(0);
+  const shell=useRef<HTMLElement|null>(null);
+  const controller=useRef<AbortController|null>(null);
+  const deadline=useRef(Infinity),expiryTimer=useRef<number|undefined>(undefined);
+  const nextPoll=useRef(0);
+  const downloads=useRef(new Set<string>());
+
+  const lock=useCallback((reason:ResetReason)=>{
+    const session=controller.current;
+    if(!session||session.signal.aborted)return;
+    session.abort();
+    void reset(reason);
+  },[reset]);
+
+  const api=useCallback(async(action:string,fields:Record<string,unknown>={})=>{
+    const signal=controller.current!.signal;
+    signal.throwIfAborted();
+    const start=Date.now();
+    const response=await archiveRequest(action,fields,signal);
+    signal.throwIfAborted();
+    const status=response.status;
+    if(status===429){
+      const delay=retryDelay(response.headers.get('Retry-After'));
+      nextPoll.current=start+delay;
+      throw Object.assign(new Error(`Too many requests. Try again in ${Math.ceil(delay/1000)} seconds.`),{status});
+    }
+    if((status===401||status===403)&&action!=='login'&&deadline.current!==Infinity){
+      lock('expired');
+      signal.throwIfAborted();
+    }
+    if(!response.ok){
+      const message=await response.json().then(j=>j?.error).catch(()=>null);
+      throw Object.assign(new Error(typeof message==='string'?message:'Archive request failed.'),{status});
+    }
+    const result=await response.json();
+    signal.throwIfAborted();
+    if(action==='login'||action==='list_v3'){
+      // The server supplies the remaining lifetime. Polling must not extend it.
+      const ttl=response.headers.get('X-Archive-Session-TTL');
+      const seconds=ttl!==null&&/^\d+$/.test(ttl)?Math.min(Number(ttl),3600):3600;
+      deadline.current=Math.min(deadline.current,start+seconds*1000);
+      window.clearTimeout(expiryTimer.current);
+      const remaining=deadline.current-Date.now();
+      if(remaining<=0){lock('expired');signal.throwIfAborted();}
+      expiryTimer.current=window.setTimeout(()=>lock('expired'),remaining);
+    }
+    return result;
+  },[lock]);
+
+  useEffect(()=>{
+    const session=new AbortController();
+    controller.current=session;
+    const {signal}=session;
+    const root=shell.current,player=audio.current,links=exportLinks.current,loading=exportLoading.current,urls=downloads.current;
+    const cleanup=()=>{
+      window.clearTimeout(expiryTimer.current);
+      playGeneration.current++;
+      player?.pause();player?.removeAttribute('src');player?.load();
+      // MediaRecorder.onstop will finish an in-progress draft, including the final chunk.
+      if(rec.current&&rec.current.state!=='inactive')rec.current.stop();
+      stream.current?.getTracks().forEach(track=>track.stop());
+      links.clear();loading.clear();
+      urls.forEach(url=>URL.revokeObjectURL(url));urls.clear();
+      internalDrag.current=null;
+    };
+    signal.addEventListener('abort',cleanup,{once:true});
+    const checkTime=()=>{if(Date.now()>=deadline.current)lock('expired');};
+    const hide=()=>{
+      // Keep the stored history snapshot blank until the new owner check succeeds.
+      if(root)root.style.visibility='hidden';
+      session.abort();
+    };
+    const restore=(event:PageTransitionEvent)=>{if(event.persisted){hide();void reset('restore');}};
+    const otherTab=()=>lock('other-tab');
+    const storage=(event:StorageEvent)=>{if(event.key===logoutKey&&event.newValue)otherTab();};
+    let bc:BroadcastChannel|undefined;
+    try{bc=new BroadcastChannel(logoutKey);bc.onmessage=otherTab;}catch{}
+    window.addEventListener('pagehide',hide);
+    window.addEventListener('pageshow',restore);
+    window.addEventListener('storage',storage);
+    window.addEventListener('focus',checkTime);
+    document.addEventListener('visibilitychange',checkTime);
+    if(check){
+      const open=async()=>{
+        try{
+          if(!lockedLocally())setData(await api('list_v3'));
+        }catch(e){
+          if(!signal.aborted&&(e as {status?:number}).status!==401)setError(e instanceof Error?e.message:'Unable to open the archive.');
+        }finally{if(!signal.aborted)setInitial(false);}
+      };
+      void open();
+    }
+    return()=>{
+      session.abort();bc?.close();
+      window.removeEventListener('pagehide',hide);
+      window.removeEventListener('pageshow',restore);
+      window.removeEventListener('storage',storage);
+      window.removeEventListener('focus',checkTime);
+      document.removeEventListener('visibilitychange',checkTime);
+    };
+  },[api,check,lock,reset]);
+
+  function saveDownload(blob:Blob,name:string){
+    const signal=controller.current!.signal;
+    signal.throwIfAborted();
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    downloads.current.add(url);
+    a.href=url;a.download=name;a.click();
+    window.setTimeout(()=>{if(downloads.current.delete(url))URL.revokeObjectURL(url);},30000);
+  }
   function exportMime(t:Track){return ({wav:'audio/wav',mp3:'audio/mpeg',m4a:'audio/mp4',mp4:'audio/mp4',aac:'audio/aac',webm:'audio/webm',ogg:'audio/ogg',flac:'audio/flac',aiff:'audio/aiff',aif:'audio/aiff',caf:'audio/x-caf'} as Record<string,string>)[t.extension]||'application/octet-stream';}
   function exportName(t:Track){return nameOf(t).replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').slice(0,100)+'.'+t.extension;}
   async function exportLink(t:Track){const old=exportLinks.current.get(t.id);if(old&&old.until>Date.now())return old.url;const existing=exportLoading.current.get(t.id);if(existing)return existing;const task=api('export_audio',{id:t.id}).then(r=>{exportLinks.current.set(t.id,{url:r.url,until:exportDeadline(r.url,r.expires_at)});return r.url as string;}).finally(()=>exportLoading.current.delete(t.id));exportLoading.current.set(t.id,task);return task;}
-  async function downloadTrack(t:Track){try{let u=await exportLink(t),res=await fetch(u,{cache:'no-store'});if(res.status===401||res.status===403){exportLinks.current.delete(t.id);u=await exportLink(t);res=await fetch(u,{cache:'no-store'});}if(!res.ok)throw new Error('Audio download failed.');const blob=await res.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=exportName(t);a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){fail(e);}}
+  async function downloadTrack(t:Track){
+    try{
+      const signal=controller.current!.signal;
+      const get=async()=>fetch(await exportLink(t),{signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
+      let res=await get();
+      if(res.status===401||res.status===403){exportLinks.current.delete(t.id);res=await get();}
+      if(!res.ok)throw new Error('Audio download failed.');
+      saveDownload(await res.blob(),exportName(t));
+    }catch(e){fail(e);}
+  }
   async function restoreTrack(t:Track){
     // Read current folders before restoring, rather than relying on a stale screen snapshot.
     if(busy||recording)return;setBusy(true);setError('');
@@ -147,22 +323,75 @@ export default function Archive(){
       await refresh();setStatus(row.folder_id&&!target?'Restored to Unfiled because the original folder is unavailable.':'Recording restored.');
     }catch(e){fail(e);}finally{setBusy(false);}
   }
-  async function emptyTrash(){if(!data||busy||recording)return;const items=data.recordings.filter(t=>t.trashed_at&&!t.purge_done);setBusy(true);setError('');let failed=0;try{for(const t of items){try{await api('purge_recording',{id:t.id,revision:t.revision});}catch{failed++;}}await refresh();if(failed)setError(`${failed} recording(s) could not be permanently deleted. Retry Empty Trash.`);else{if(deletedFolders.length&&!dismissFolders(deletedFolders))return;setEmptyConfirm(false);setStatus(deletedFolders.length?'Folder entries removed in this browser. Cloud folder tombstones are retained.':'Recording Trash emptied.');}}catch(e){fail(e);}finally{setBusy(false);}}
-  function fail(e:unknown){setError(e instanceof Error?e.message:'Something went wrong.');if((e as {status?:number})?.status===401){setData(null);stopPlayback();}}
+  async function emptyTrash(){if(!data||busy||recording)return;const items=data.recordings.filter(t=>t.trashed_at&&!t.purge_done);setBusy(true);setError('');let failed=0;try{for(const t of items){try{await api('purge_recording',{id:t.id,revision:t.revision});}catch(e){if(controller.current?.signal.aborted||(e as {status?:number}).status===429)throw e;failed++;}}await refresh();if(failed)setError(`${failed} recording(s) could not be permanently deleted. Retry Empty Trash.`);else{if(deletedFolders.length&&!dismissFolders(deletedFolders))return;setEmptyConfirm(false);setStatus(deletedFolders.length?'Folder entries removed in this browser. Cloud folder tombstones are retained.':'Recording Trash emptied.');}}catch(e){fail(e);}finally{setBusy(false);}}
+  function fail(e:unknown){if(!controller.current?.signal.aborted)setError(e instanceof Error?e.message:'Something went wrong.');}
   async function refresh(){const d:Data=await api('list_v3');setData(d);}
   async function refreshNow(){if(busy||recording)return;setBusy(true);setError('');try{await refresh();setStatus('Refreshed · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));}catch(e){fail(e);}finally{setBusy(false);}}
-  useEffect(()=>{let alive=true;api('list_v3').then(d=>{if(alive)setData(d);}).catch(e=>{if(alive&&e.status!==401)setError(e.message);}).finally(()=>{if(alive)setInitial(false);});return()=>{alive=false;stream.current?.getTracks().forEach(t=>t.stop());};},[]);
-  useEffect(()=>{if(!data||busy||recording||editing||folderEdit||folderDelete||newFolder||pending||emptyConfirm)return;let alive=true,running=false;const poll=()=>{if(document.hidden||running)return;running=true;void api('list_v3').then(d=>{if(alive)setData(d);}).catch(e=>{if(alive&&e.status===401){setData(null);stopPlayback();}}).finally(()=>{running=false;});};const timer=setInterval(poll,6000);window.addEventListener('focus',poll);document.addEventListener('visibilitychange',poll);return()=>{alive=false;clearInterval(timer);window.removeEventListener('focus',poll);document.removeEventListener('visibilitychange',poll);};},[!!data,busy,recording,editing,folderEdit,folderDelete,newFolder,pending,emptyConfirm]);
-  useEffect(()=>{if(data&&current&&!data.folders.some(f=>f.id===current&&!f.trashed_at)){setCurrent(null);setView('projects');}},[data,current]);
+
+  const canPoll=!!data&&!busy&&!recording&&!editing&&!folderEdit&&!folderDelete&&!newFolder&&!pending&&!emptyConfirm;
+  useEffect(()=>{
+    if(!canPoll)return;
+    let alive=true,running=false;
+    const poll=()=>{
+      if(document.hidden||running||Date.now()<nextPoll.current)return;
+      running=true;
+      void api('list_v3').then(d=>{if(alive)setData(d);}).catch(e=>{
+        if(alive&&e.status===429)setError(e.message);
+      }).finally(()=>{running=false;});
+    };
+    const timer=setInterval(poll,6000);
+    window.addEventListener('focus',poll);document.addEventListener('visibilitychange',poll);
+    return()=>{alive=false;clearInterval(timer);window.removeEventListener('focus',poll);document.removeEventListener('visibilitychange',poll);};
+  },[api,canPoll]);
+  if(data&&current&&!data.folders.some(f=>f.id===current&&!f.trashed_at)){setCurrent(null);setView('projects');}
   useEffect(()=>{if(active&&data&&!data.recordings.some(t=>t.id===active.id&&!t.trashed_at&&!t.purged_at))stopPlayback();},[data,active]);
   useEffect(()=>{if(!recording)return;const t=setInterval(()=>setElapsed((Date.now()-started.current)/1000),200);return()=>clearInterval(t);},[recording]);
   useEffect(()=>{if(!pending&&!recording)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[pending,recording]);
-  async function login(e:FormEvent){e.preventDefault();setBusy(true);setError('');try{await api('login',{email,password});setPassword('');await refresh();}catch(e){fail(e);}finally{setBusy(false);}}
-  function stopPlayback(){playGeneration.current++;const a=audio.current;if(a){a.pause();a.removeAttribute('src');a.load();}setActive(null);setPlaying(false);setPosition(0);setTotal(0);}
-  async function play(t:Track){setError('');const a=audio.current;if(!a)return;if(active?.id===t.id&&a.getAttribute('src')){if(a.paused)try{await a.play();}catch(e){fail(e);}else a.pause();return;}
-    const generation=++playGeneration.current;a.pause();a.removeAttribute('src');a.load();setActive(t);setPosition(0);setTotal(t.duration_seconds);try{const r=await api('play',{id:t.id});if(generation!==playGeneration.current)return;a.src=r.url;await a.play();}catch(e){if(generation===playGeneration.current){fail(e);setPlaying(false);}}
+  async function login(e:FormEvent){
+    e.preventDefault();
+    if(busy||signingOut)return;
+    setBusy(true);setError('');
+    try{
+      await api('login',{email,password});
+      try{localStorage.removeItem(logoutKey);}catch{}
+      setEmail('');await refresh();
+    }catch(e){fail(e);}finally{setPassword('');setBusy(false);}
   }
-  function folderPath(id:string){const names:string[]=[];const seen=new Set<string>();let cursor:string|null=id;while(cursor&&!seen.has(cursor)){seen.add(cursor);const f:Folder|undefined=data?.folders.find(x=>x.id===cursor);if(!f)break;names.unshift(f.name);cursor=f.parent_id;}return names.join(' / ');}
+  function stopPlayback(){playGeneration.current++;const a=audio.current;if(a){a.pause();a.removeAttribute('src');a.load();}setActive(null);setPlaying(false);setPosition(0);setTotal(0);}
+  async function play(t:Track, resumeAt?:number){
+    setError('');
+    const a=audio.current;
+    if(!a)return;
+    const same=active?.id===t.id && !!a.getAttribute('src');
+    if(same && resumeAt===undefined && !a.paused){a.pause();return;}
+    if(same && resumeAt===undefined && !a.error && Date.now()<playbackUntil.current){
+      try{await a.play();}catch(e){fail(e);}
+      return;
+    }
+    // Issue a fresh owner-authorized link after a long pause or an expired range request.
+    const at=resumeAt??(same&&!a.ended?a.currentTime:0);
+    const generation=++playGeneration.current;
+    a.pause();a.removeAttribute('src');a.load();
+    setActive(t);setPosition(at);setTotal(t.duration_seconds);
+    try{
+      const r=await api('play',{id:t.id});
+      if(generation!==playGeneration.current)return;
+      playbackUntil.current=exportDeadline(r.url,r.expires_at);
+      a.src=r.url;
+      if(at>0)a.currentTime=at;
+      await a.play();
+    }catch(e){if(generation===playGeneration.current){fail(e);setPlaying(false);}}
+  }
+  function playbackError(){
+    const a=audio.current;
+    if(!a?.getAttribute('src'))return;
+    if(active&&playing&&Date.now()>=playbackUntil.current){
+      void play(active,position);
+      return;
+    }
+    setPlaying(false);setError('Playback stopped. Press Play to try again.');
+  }
+  const folderPath=useCallback((id:string)=>{const names:string[]=[];const seen=new Set<string>();let cursor:string|null=id;while(cursor&&!seen.has(cursor)){seen.add(cursor);const f:Folder|undefined=data?.folders.find(x=>x.id===cursor);if(!f)break;names.unshift(f.name);cursor=f.parent_id;}return names.join(' / ');},[data?.folders]);
   async function editTrack(t:Track,name:string,folder_id:string|null,trashed:boolean,favorite=t.favorite,notes=t.notes){if(busy||recording)return;setBusy(true);setError('');try{await api('edit_recording_v3',{id:t.id,revision:t.revision,name,folder_id,trashed,favorite,notes});if(trashed&&active?.id===t.id)stopPlayback();setEditing(null);await refresh();return true;}catch(e){fail(e);if((e as {status?:number})?.status===409){setEditing(null);try{await refresh();}catch{}}return false;}finally{setBusy(false);}}
   function descendants(id:string){const ids=new Set([id]);let changed=true;while(changed){changed=false;for(const f of data?.folders||[])if(f.parent_id&&ids.has(f.parent_id)&&!ids.has(f.id)){ids.add(f.id);changed=true;}}return ids;}
   function emptyLeaf(f:Folder){return !!data&&!data.folders.some(x=>x.parent_id===f.id&&!x.trashed_at)&&!data.recordings.some(t=>t.folder_id===f.id);}
@@ -178,13 +407,17 @@ export default function Archive(){
     {label:'Import audio…',run:()=>chooseAudio(f.id),disabled:locked||!!pending},
     {label:'Move folder to Trash…',run:()=>beginFolderDelete(f),disabled:locked,danger:true},
   ];}
-  async function logout(){if(recording||busy)return;if(pending&&!confirm('An unsaved recording remains on this device. Sign out anyway? You can still download it.'))return;setBusy(true);try{await api('logout');exportLinks.current.clear();stopPlayback();setData(null);setCurrent(null);setError('');}catch(e){fail(e);}finally{setBusy(false);}}
+  function logout(){
+    if(recording||busy)return;
+    if(pending&&!confirm('An unsaved recording will stay locked in this tab. Sign in again here to recover it. Closing or reloading this tab will discard it. Sign out?'))return;
+    lock('logout');
+  }
   function navigate(v:typeof view,id:string|null=null){if(document.activeElement instanceof HTMLInputElement&&document.activeElement.getAttribute('aria-label')==='Search recordings')document.activeElement.blur();setView(v);setCurrent(id);setSearch('');setNewFolder(false);setFolderEdit(null);setFolderDelete(null);setEditing(null);}
   async function createFolder(e:FormEvent){e.preventDefault();setBusy(true);setError('');try{await api('folder_v3',{id:crypto.randomUUID(),parent_id:current,name:folderName,color_hex:color});setFolderName('');setNewFolder(false);await refresh();}catch(e){fail(e);}finally{setBusy(false);}}
-  async function importFile(f:File,folderId:string|null){if(pending||recording||busy){setError('Save or download your current recording first.');return;}const ext=f.name.split('.').pop()?.toLowerCase()||'';if(!extensions.includes(ext)||f.size>MAX||!f.size){setError('Choose a supported audio file up to 50 MB.');return;}setBusy(true);setError('');try{setPending({blob:f,id:crypto.randomUUID(),extension:ext,original_filename:f.name,recorded_at:importedDate(f.name,f.lastModified),folder_id:folderId,duration_seconds:await duration(f)});const n=splitName(f.name.replace(/\.[^.]+$/,''));setTitle(n.title);setVersion(n.version);setSongStatus(n.status);}finally{setBusy(false);}}
+  async function importFile(f:File,folderId:string|null){if(pending||recording||busy){setError('Save or download your current recording first.');return;}const ext=f.name.split('.').pop()?.toLowerCase()||'';if(!extensions.includes(ext)||f.size>MAX||!f.size){setError('Choose a supported audio file up to 50 MB.');return;}setBusy(true);setError('');try{const seconds=await duration(f);controller.current!.signal.throwIfAborted();setPending({blob:f,id:crypto.randomUUID(),extension:ext,original_filename:f.name,recorded_at:importedDate(f.name,f.lastModified),folder_id:folderId,duration_seconds:seconds});const n=splitName(f.name.replace(/\.[^.]+$/,''));setTitle(n.title);setVersion(n.version);setSongStatus(n.status);}catch(e){fail(e);}finally{setBusy(false);}}
   async function startRecording(){if(recording||pending||busy)return;stopPlayback();setError('');setBusy(true);let s:MediaStream|null=null;try{
     if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined')throw new Error('This browser does not support microphone recording.');
-    s=await navigator.mediaDevices.getUserMedia({audio:{channelCount:{ideal:Number(channels)},echoCancellation:false,noiseSuppression:false,autoGainControl:false}});stream.current=s;
+    s=await navigator.mediaDevices.getUserMedia({audio:{channelCount:{ideal:Number(channels)},echoCancellation:false,noiseSuppression:false,autoGainControl:false}});controller.current!.signal.throwIfAborted();stream.current=s;
     const candidates=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];const mime=candidates.find(m=>MediaRecorder.isTypeSupported(m));
     const r=new MediaRecorder(s,{...(mime?{mimeType:mime}:{}),audioBitsPerSecond:Number(channels)===2?256000:128000});rec.current=r;
     const settings=s.getAudioTracks()[0]?.getSettings();setCapture(`${settings?.channelCount?`${settings.channelCount} ch`:'Channels unreported'}${settings?.sampleRate?` · ${settings.sampleRate/1000} kHz input`:''}`);
@@ -195,14 +428,14 @@ export default function Archive(){
     started.current=Date.now();setElapsed(0);r.start(1000);setRecording(true);
   }catch(e){s?.getTracks().forEach(t=>t.stop());stream.current=null;fail(e);}finally{setBusy(false);}}
   async function save(){if(!pending||busy)return;if(!title.trim()||!validVersion(version)||compose(title,version,songStatus).length>512){setError('Enter a song title and an optional version such as V2.');return;}if(pending.blob.size>MAX||!extensions.includes(pending.extension)){setError('Download this recording instead; unsupported format or larger than 50 MB.');return;}
-    setBusy(true);setError('');try{setStatus('Preparing audio…');const hash=pending.sha256||Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await pending.blob.arrayBuffer())),v=>v.toString(16).padStart(2,'0')).join('');setPending(p=>p?{...p,sha256:hash}:p);
+    setBusy(true);setError('');try{setStatus('Preparing audio…');const hash=pending.sha256||Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await pending.blob.arrayBuffer())),v=>v.toString(16).padStart(2,'0')).join('');controller.current!.signal.throwIfAborted();setPending(p=>p?{...p,sha256:hash}:p);
       const meta={id:pending.id,folder_id:pending.folder_id,extension:pending.extension,original_filename:pending.original_filename,recorded_at:pending.recorded_at,duration_seconds:pending.duration_seconds,byte_count:pending.blob.size,sha256:hash,name:compose(title,version,songStatus)};
-      const prepared=await api('prepare',meta);if(!prepared.complete){setStatus('Uploading original…');const r=await fetch(prepared.url,{method:'PUT',headers:prepared.headers,body:pending.blob});if(!r.ok&&r.status!==412)throw new Error(`Upload failed (${r.status}). Your recording is still here.`);setStatus('Verifying audio…');await api('finish',meta);}
-      setPending(null);setTitle('');await refresh();setStatus('Saved to your archive.');
+      const prepared=await api('prepare',meta);if(!prepared.complete){setStatus('Uploading original…');const r=await fetch(prepared.url,{method:'PUT',signal:controller.current!.signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:prepared.headers,body:pending.blob});if(!r.ok&&r.status!==412)throw new Error(`Upload failed (${r.status}). Your recording is still here.`);setStatus('Verifying audio…');await api('finish',meta);}
+      controller.current!.signal.throwIfAborted();setPending(null);setTitle('');await refresh();setStatus('Saved to your archive.');
     }catch(e){fail(e);setStatus('Not saved. Retry or download the original.');}finally{setBusy(false);}}
-  function download(){if(!pending)return;const u=URL.createObjectURL(pending.blob),a=document.createElement('a');a.href=u;a.download=`${date(pending.recorded_at)}_${compose(title.trim()||'Recording',version,songStatus).replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').slice(0,90)}.${pending.extension}`;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);}
+  function download(){if(pending)saveDownload(pending.blob,`${date(pending.recorded_at)}_${compose(title.trim()||'Recording',version,songStatus).replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').slice(0,90)}.${pending.extension}`);}
   const children=data?.folders.filter(f=>!f.trashed_at&&f.parent_id===current)||[];const selected=data?.folders.find(f=>f.id===current&&!f.trashed_at);const query=search.trim().toLowerCase();
-  const tracks=useMemo(()=>visibleRecordingList(data?.recordings||[],view,current,query,folderPath),[data,view,current,query]);
+  const tracks=useMemo(()=>visibleRecordingList(data?.recordings||[],view,current,query,folderPath),[data,view,current,query,folderPath]);
   function totals(id:string){return folderTotals(data||{folders:[],recordings:[]},id);}
   const summaryTracks=view==='projects'&&!query&&!current?(data?.recordings||[]).filter(t=>!t.trashed_at&&!t.purge_done):tracks;
   const projectTotals=view==='projects'&&current&&!query?totals(current):null;
@@ -242,7 +475,7 @@ export default function Archive(){
     if(e.dataTransfer.types.includes('Files'))handleDrop(e.dataTransfer.files,folder);
   }
   const pendingBox=pending&&<section className={styles.pending}><strong>Unsaved recording</strong><small>{size(pending.blob.size)} · {pending.extension.toUpperCase()} · {data?.folders.find(f=>f.id===pending.folder_id)?.name||'Unfiled'}</small><div className={styles.form}><label>Song title<input aria-label="Song title" value={title} onChange={e=>setTitle(e.target.value)} disabled={busy}/></label><label>Version (optional)<input placeholder="V2" value={version} onChange={e=>setVersion(e.target.value)} disabled={busy}/></label><label>Status (optional)<select value={songStatus} onChange={e=>setSongStatus(e.target.value)} disabled={busy}><option value="">None</option>{statuses.map(s=><option key={s}>{s}</option>)}</select></label><small className={styles.namePreview}>{date(pending.recorded_at)}_{compose(title,version,songStatus)}</small></div><div className={styles.actions}>{data&&<button className={styles.primary} onClick={save} disabled={busy}>Save recording</button>}<button onClick={download} disabled={busy}>Download original</button><button onClick={()=>{if(confirm('Discard this unsaved recording?')){setPending(null);setStatus('');}}} disabled={busy}>Discard</button></div></section>;
-  return <main className={`gm-archive ${styles.shell}`}><style>{`
+  return <main ref={shell} className={`gm-archive ${styles.shell}`}><style>{`
 .gm-archive .h-brand{display:block;margin-bottom:12px}
 .gm-archive .h-storage{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:124px;white-space:nowrap;text-align:center;flex-shrink:0}
 .gm-archive .h-storage small{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px}
@@ -254,8 +487,8 @@ export default function Archive(){
 .gm-archive .h-folder-menu summary{font-size:24px;line-height:1;min-width:40px;padding:0;letter-spacing:1px}.gm-archive div:has(>div>.h-folder-menu[open]){z-index:15}
 .gm-archive .h-player{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:8px;align-items:center}.gm-archive .h-playing-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gm-archive .h-scrubber{display:flex;align-items:center;gap:8px;min-width:0}.gm-archive .h-scrubber input{min-width:0;flex:1;width:100%}.gm-archive .h-scrubber small{flex:0 0 auto;white-space:nowrap}.gm-archive .h-player-actions{display:flex;justify-content:flex-end;gap:4px}
 @media(max-width:760px){.gm-archive .h-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.gm-archive .h-nav>button{white-space:normal;padding:4px 2px;min-height:44px;font-size:12px}.gm-archive .h-cloud-controls{grid-column:1/-1;justify-content:flex-end;margin-left:0}.gm-archive .h-player{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}.gm-archive .h-playing-title{grid-column:1;grid-row:1}.gm-archive .h-player-actions{grid-column:2;grid-row:1}.gm-archive .h-scrubber{grid-column:1/-1;grid-row:2}.gm-archive .h-menu-panel button{min-height:44px}}
-`}</style><audio ref={audio} preload="metadata" onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)} onTimeUpdate={e=>setPosition(e.currentTarget.currentTime)} onLoadedMetadata={e=>{if(Number.isFinite(e.currentTarget.duration))setTotal(e.currentTarget.duration);}} onError={()=>{if(audio.current?.getAttribute('src'))setError('This browser could not play the original format.');}}/>
-    {initial?<div className={styles.login}>Opening archive…</div>:!data?<div className={styles.login}><img className="h-brand" src={ATLAS_ICON} width={64} height={64} alt=""/><h1>Harmonics</h1><p>Private sound archive</p><form onSubmit={login}><label>Email<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button className={styles.primary} disabled={busy}>{busy?'Signing in…':'Sign in'}</button></form>{error&&<p role="alert" className={styles.error}>{error}</p>}{pendingBox}</div>:<>
+`}</style><audio ref={audio} preload="metadata" onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)} onTimeUpdate={e=>setPosition(e.currentTarget.currentTime)} onLoadedMetadata={e=>{if(Number.isFinite(e.currentTarget.duration))setTotal(e.currentTarget.duration);}} onError={playbackError}/>
+    {signingOut?<div className={styles.login}>Signing out…</div>:initial?<div className={styles.login}>Opening archive…</div>:!data?<div className={styles.login}><img className="h-brand" src={ATLAS_ICON} width={64} height={64} alt=""/><h1>Harmonics</h1><p>Private sound archive</p><form onSubmit={login}><label>Email<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button className={styles.primary} disabled={busy}>{busy?'Signing in…':'Sign in'}</button></form>{error&&<p role="alert" className={styles.error}>{error}</p>}{!error&&notice&&<p role="status">{notice}</p>}{pending&&<p>Sign in again to recover your unsaved recording. Keep this tab open.</p>}</div>:<>
     <div className={styles.workspace}><header className={styles.top}><div><div className={styles.heading}>{selected&&<button aria-label="Back" title={selected.parent_id?"Back · drop a song to move it to the parent folder":"Back · drop a song to move it to Unfiled"} className={dropFolder==='parent'?styles.tileDrop:''} onDragOver={e=>{if(isTrackDrag(e))folderDragOver(e,'parent');}} onDragLeave={()=>setDropFolder(null)} onDrop={e=>{if(isTrackDrag(e))folderDrop(e,selected.parent_id);}} onClick={()=>navigate('projects',selected.parent_id)}><Glyph name="back"/></button>}<h1>{view==='trash'?'Trash':view==='all'?'Everything':view==='favorites'?'Favorites':view==='unfiled'?'Unfiled':selected?.name||'Projects'}</h1>{selected&&<FolderOptions name={selected.name} actions={folderActions(selected,false)}/>}</div><small>{view==='projects'&&!current&&!query?`${children.length} ${children.length===1?'project':'projects'}`:`${projectTotals?.count??summaryTracks.length} ${(projectTotals?.count??summaryTracks.length)===1?'recording':'recordings'} · ${size(projectTotals?.bytes??summaryTracks.reduce((s,t)=>s+Number(t.byte_count),0))}${view==='trash'?` · ${deletedFolders.length} folders`:view==='projects'&&!query?` · ${projectTotals?.folders??children.length} folders`:''}`}</small></div><div className={styles.actions}>{view==='trash'?<button disabled={busy||recording||(!data.recordings.some(t=>t.trashed_at&&!t.purge_done)&&!deletedFolders.length)} onClick={()=>{setError('');setEmptyConfirm(true);}}>Empty Trash</button>:<button onClick={()=>chooseAudio(view==='projects'?current:null)} disabled={busy||recording||!!pending}>+ Add audio</button>}{view==='projects'&&<button className={styles.primary} onClick={()=>{setNewFolder(true);setFolderName('');setFolderEdit(null);setFolderDelete(null);setEditing(null);setError('');}} disabled={busy}>+ {current?'New Folder':'New Project'}</button>}</div></header>
     <nav className={`${styles.nav} h-nav`} aria-label="Archive sections"><button className={view==='projects'?styles.selected:''} aria-current={view==='projects'?'page':undefined} onClick={()=>navigate('projects')}>Projects</button><button className={view==='favorites'?styles.selected:''} aria-current={view==='favorites'?'page':undefined} onClick={()=>navigate('favorites')}>Favorites</button><button className={view==='all'?styles.selected:''} aria-current={view==='all'?'page':undefined} onClick={()=>navigate('all')}>Everything</button><button className={`${view==='unfiled'?styles.selected:''} ${dropFolder==='unfiled'?styles.tileDrop:''}`} aria-current={view==='unfiled'?'page':undefined} title="Drop a song here to move it to Unfiled" onDragOver={e=>{if(isTrackDrag(e))folderDragOver(e,'unfiled');}} onDragLeave={()=>setDropFolder(null)} onDrop={e=>{if(isTrackDrag(e))folderDrop(e,null);}} onClick={()=>navigate('unfiled')}>Unfiled</button><button className={view==='trash'?styles.selected:''} aria-current={view==='trash'?'page':undefined} onClick={()=>navigate('trash')}>Trash</button><div className={`${styles.navEnd} h-cloud-controls`}><div className="h-storage" title="Cloud listing includes recordings in Trash until permanently removed. 10 GB is a reference allowance."><small style={{color:storageBytes>=CLOUD_QUOTA?'#ef7777':storageBytes>=CLOUD_QUOTA*.9?'#e5ad62':undefined}}>{(storageBytes/1e9).toFixed(2)} / 10 GB</small><progress aria-label="Cloud storage usage" aria-valuetext={`${(storageBytes/1e9).toFixed(2)} GB of 10 GB; ${quotaState(storageBytes)}`} max={CLOUD_QUOTA} value={Math.min(storageBytes,CLOUD_QUOTA)}/></div><details className="h-menu h-cloud"><summary>☁ {busy?'Working…':'Cloud'} <span aria-hidden="true">⌄</span></summary><div className="h-menu-panel"><button className={styles.refresh} onClick={e=>{e.currentTarget.closest('details')!.open=false;void refreshNow();}} disabled={busy||recording}><Glyph name="refresh"/> Sync now</button><button onClick={e=>{e.currentTarget.closest('details')!.open=false;void logout();}} disabled={busy||recording}>Sign out</button></div></details></div></nav>
     <div className={styles.searchWrap}><Glyph name="search"/><input className={styles.search} placeholder="Search recordings" aria-label="Search recordings" value={search} onChange={e=>setSearch(e.target.value)}/></div>
