@@ -79,10 +79,10 @@ export default function GoodsPage() {
       if (!response.ok) throw new Error("Checkout unavailable");
       const data: { url?: unknown } = await response.json();
       if (typeof data.url !== "string" || !data.url.trim()) throw new Error("Missing URL");
-      const target = new URL(data.url, window.location.origin);
+      const target = new URL(data.url);
       if (
-        (target.protocol !== "https:" && target.origin !== window.location.origin) ||
-        /^\/goods(?:\/purchase)?\/?$/i.test(target.pathname)
+        target.protocol !== "https:" || target.host !== "checkout.stripe.com" ||
+        target.pathname === "/" || target.username || target.password
       ) {
         throw new Error("Invalid checkout URL");
       }

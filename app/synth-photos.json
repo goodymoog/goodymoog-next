@@ -1,0 +1,151 @@
+[
+  {
+    "model": "ARP Odyssey",
+    "file": "/images/404-odyssey.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Odyssey1.jpg",
+    "author": "Slugworth",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "wiki": "https://en.wikipedia.org/wiki/ARP_Odyssey",
+    "width": 460,
+    "height": 284
+  },
+  {
+    "model": "Korg M1",
+    "file": "/images/404-m1.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Korg_M1.png",
+    "author": "Gustavo.paiva",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "wiki": "https://en.wikipedia.org/wiki/Korg_M1",
+    "width": 960,
+    "height": 339
+  },
+  {
+    "model": "Minimoog Model D",
+    "file": "/images/404-minimoog.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Minimoog_Ville_Hyv%C3%B6nen_2017.jpg",
+    "author": "Ville Hyvönen",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "crop": "polygon(14.5% 6.6%,88.1% 6.6%,88.1% 11.9%,87.7% 11.9%,88.1% 38%,90.7% 46.3%,98.9% 78.8%,96.4% 89.8%,95% 90%,8.2% 90%,7.1% 89.6%,4.9% 79.1%,12.1% 46.3%,14.6% 38%,15% 12%,14.5% 12%)",
+    "wiki": "https://en.wikipedia.org/wiki/Minimoog",
+    "width": 960,
+    "height": 540
+  },
+  {
+    "model": "Roland JD-800",
+    "file": "/images/404-jd-800.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Roland_JD-800.jpg",
+    "author": "Matt Friedman / Vintage Synth Explorer, via Kimi95",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "wiki": "https://en.wikipedia.org/wiki/Roland_JD-800",
+    "width": 960,
+    "height": 396
+  },
+  {
+    "model": "Roland Juno-106",
+    "file": "/images/404-juno-106.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Roland-Juno-106.jpg",
+    "author": "Iainf",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Roland-Juno-106.jpg#Licensing",
+    "crop": "polygon(5.35% 4.9%,94.3% 1.9%,98.6% 93%,97.7% 96%,94.4% 96.3%,94.1% 94.5%,3.8% 94.3%,0.5% 91.6%)",
+    "wiki": "https://en.wikipedia.org/wiki/Roland_Juno-106",
+    "width": 960,
+    "height": 307
+  },
+  {
+    "model": "Roland Juno-60",
+    "file": "/images/404-juno-60.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Roland_Juno-60.jpg",
+    "author": "Ville Hyvönen, cropped by Shoulder-synth",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "crop": "polygon(4.8% 11.4%,94% 11.4%,97.85% 79.8%,97.3% 83%,2% 82.6%,1.5% 79%)",
+    "wiki": "https://en.wikipedia.org/wiki/Roland_Juno-60",
+    "width": 960,
+    "height": 352
+  },
+  {
+    "model": "Roland Jupiter-4",
+    "file": "/images/404-jupiter-4.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Roland_Jupiter-4.png",
+    "author": "Raymangold22",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "wiki": "https://en.wikipedia.org/wiki/Roland_Jupiter-4",
+    "width": 900,
+    "height": 376
+  },
+  {
+    "model": "Roland Jupiter-6",
+    "file": "/images/404-jupiter-6.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Roland_Jupiter-6.jpg",
+    "author": "Svuntutheysari",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "wiki": "https://en.wikipedia.org/wiki/Roland_Jupiter-6",
+    "width": 960,
+    "height": 264
+  },
+  {
+    "model": "Roland Jupiter-8",
+    "file": "/images/404-jupiter.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Roland_Jupiter-8_Synth,_1983_(white_bg).jpg",
+    "author": "Ed Uthman, background edit by Ubcule",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "wiki": "https://en.wikipedia.org/wiki/Roland_Jupiter-8",
+    "width": 960,
+    "height": 336
+  },
+  {
+    "model": "Roland SH-101",
+    "file": "/images/404-sh-101.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:SH-101.jpg",
+    "author": "909 bd, English Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "crop": "inset(0.6% 0.3% 1.6% 0.5% round 3px)",
+    "wiki": "https://en.wikipedia.org/wiki/Roland_SH-101",
+    "width": 960,
+    "height": 525
+  },
+  {
+    "model": "Roland TB-303",
+    "file": "/images/404-tb-303.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Roland_TB-303_Panel.jpg",
+    "author": "Steve Sims",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "crop": "inset(2.4% 1.05% 1.6% 0.8% round 3px)",
+    "wiki": "https://en.wikipedia.org/wiki/Roland_TB-303",
+    "width": 960,
+    "height": 472
+  },
+  {
+    "model": "Sequential Circuits Prophet-5",
+    "file": "/images/404-prophet-5.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:SCI_Prophet_5.jpg",
+    "author": "Felix2036, edited by Clusternote",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:SCI_Prophet_5.jpg#Licensing",
+    "crop": "polygon(4.8% 5.4%,95.5% 5.4%,98.9% 91.9%,96.8% 94.8%,2.9% 94.8%,1.1% 92.5%)",
+    "wiki": "https://en.wikipedia.org/wiki/Prophet-5",
+    "width": 960,
+    "height": 423
+  },
+  {
+    "model": "Yamaha DX7",
+    "file": "/images/404-dx7.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:YAMAHA_DX7.jpg",
+    "author": "Finnianhughes101",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:YAMAHA_DX7.jpg#Licensing",
+    "wiki": "https://en.wikipedia.org/wiki/Yamaha_DX7",
+    "width": 960,
+    "height": 326
+  }
+]

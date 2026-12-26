@@ -7,7 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/`, lastModified: new Date(), priority: 1 },
     { url: `${baseUrl}/music`, lastModified: new Date(), priority: 0.9 },
     { url: `${baseUrl}/art`, lastModified: new Date(), priority: 0.9 },
-    { url: `${baseUrl}/merch`, lastModified: new Date(), priority: 0.8 },
+    { url: `${baseUrl}/goods`, lastModified: new Date(), priority: 0.8 },
     { url: `${baseUrl}/contact`, lastModified: new Date(), priority: 0.7 },
 
     { url: `${baseUrl}/art/meditative-spaces`, lastModified: new Date(), priority: 0.8 },

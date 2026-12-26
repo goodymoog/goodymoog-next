@@ -1,70 +1,35 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import SynthPhoto from "./SynthPhoto";
+import photos from "./synth-photos.json";
+import styles from "./not-found.module.css";
+
+export const metadata: Metadata = {
+  title: { absolute: "Page not found | Goodymoog" },
+};
 
 export default function NotFound() {
   return (
-    <main
-      style={{
-        minHeight: "calc(100vh - 160px)",
-        background: "#c0c0c0",
-        color: "#000",
-        fontFamily: `"Times New Roman", Times, serif`,
-        padding: "48px 24px",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: 720,
-          margin: "0 auto",
-          background: "#fff",
-          border: "2px solid #000",
-          boxShadow: "6px 6px 0 #777",
-          padding: "24px",
-        }}
-      >
-        <h1
-          style={{
-            fontSize: "32px",
-            margin: "0 0 18px",
-            fontWeight: "bold",
-          }}
-        >
-          404 Not Found
-        </h1>
-
-        <hr style={{ border: 0, borderTop: "2px solid #000" }} />
-
-        <p style={{ fontSize: "18px", lineHeight: 1.4 }}>
-          The requested URL was not found on this server.
-        </p>
-
-        <p style={{ fontSize: "16px", lineHeight: 1.4 }}>
-          Please check the address and try again.
-        </p>
-
-        <p style={{ fontSize: "14px", marginTop: "32px" }}>
-          <Link
-            href="/"
-            style={{
-              color: "#0000ee",
-              textDecoration: "underline",
-            }}
-          >
-            Return to Goodymoog
-          </Link>
-        </p>
-
-        <hr style={{ border: 0, borderTop: "1px solid #888" }} />
-
-        <p
-          style={{
-            fontSize: "13px",
-            color: "#555",
-            marginBottom: 0,
-          }}
-        >
-          goodymoog.com server at port 80
-        </p>
-      </div>
+    <main className={styles.page} data-missing-page="">
+      <section className={styles.message} aria-labelledby="missing-heading">
+        <h1 id="missing-heading">We couldn’t find that page.</h1>
+        <nav aria-label="Other places to go">
+          <Link href="/"><span aria-hidden="true">←</span> Back home</Link>
+          <Link href="/music">Explore music <span aria-hidden="true">→</span></Link>
+        </nav>
+        <SynthPhoto />
+      </section>
+      <details className={styles.credits}>
+        <summary>Photo credits</summary>
+        <ul>
+          {photos.map(photo => (
+            <li key={photo.file}>
+              <a href={photo.source}>{photo.model}</a> · {photo.author}{photo.crop && " (cropped for display)"} ·{" "}
+              <a href={photo.licenseUrl}>{photo.license}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
     </main>
   );
 }
