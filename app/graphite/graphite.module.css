@@ -175,3 +175,13 @@
  .offer{flex-direction:column;align-items:flex-start}
  .offer>span{margin-left:3px}
 }
+
+.opening :is(h1, p, em) { color: #fffdf7; }
+.opening .offer {
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  gap: 9px;
+}
+.opening .offer > span { margin-left: 0; }
