@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" data-return="/graphite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src blob:; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Add music · Graphite · goodymoog.</title>
+<meta name="description" content="Organize albums, preview tracks on Graphite and copy your music to a cartridge. Files stay on your computer.">
+<meta name="theme-color" content="#f7f7f4">
+<link rel="canonical" href="https://www.goodymoog.com/library">
+<link rel="stylesheet" href="/graphite-library/style.css">
+<script defer src="/graphite-library/host.js"></script>
+<script defer src="/graphite-library/metadata.js"></script>
+<script defer src="/graphite-library/transfer.js"></script>
+<script defer src="/graphite-library/library.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-guide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.6 2.6 0 0 1 5.2 0c0 2.5-2.6 2.2-2.6 4.5M12 16.8h.01"/></symbol>
+<symbol id="i-add" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M7.6 12h8.8M12 7.6v8.8"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 7a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.8"/><path d="M9 16h6M6 5v4h12V5M10 5v4M14 5v4"/></symbol>
+<symbol id="i-song" viewBox="0 0 24 24"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="15.5" rx="3" ry="2.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.3"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M3 4v16l14-8Z" fill="currentColor" stroke="none"/><path d="M20 4v16" stroke-width="2.7"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M4 5h16M4 11h16M4 17h9M19 14v7M15.5 17.5h7"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-files" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M12 16v-5l3-.6"/><ellipse cx="10.4" cy="16.4" rx="1.6" ry="1.4"/></symbol>
+<symbol id="i-forward" viewBox="0 0 24 24"><path d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 13v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+</defs></svg>
+
+<main id="workspace" aria-label="Your music">
+ <header>
+  <h1 id="heading">Add music</h1>
+  <button id="add" hidden title="Add music" aria-label="Add music"><svg><use href="#i-add"/></svg></button>
+  <button id="send" hidden title="Transfer music"><svg><use href="#i-send"/></svg>Transfer</button>
+  <button id="exit" aria-label="Close music panel" title="Close"><svg><use href="#i-x"/></svg></button>
+ </header>
+ <div id="start">
+  <div class="portrait"><img src="/graphite-player/assets/player/cartridge.webp" alt="Graphite memory cartridge"></div>
+  <div class="choices">
+   <button id="filesBtn"><svg><use href="#i-song"/></svg>Choose files<svg><use href="#i-forward"/></svg></button>
+   <button id="folderBtn"><svg><use href="#i-folder"/></svg>Add folder<svg><use href="#i-forward"/></svg></button>
+   <button id="open"><svg><use href="#i-card"/></svg>Open cartridge<svg><use href="#i-forward"/></svg></button>
+  </div>
+  <p class="fine">You can also drop music onto Graphite.<br>Files stay on this computer.</p>
+ </div>
+ <section id="actions" hidden>
+  <div class="tabs">
+   <button data-view="tracks" aria-pressed="true">Tracks</button>
+   <button data-view="albums" aria-pressed="false">Albums</button>
+   <button data-view="collections" aria-pressed="false">Collections</button>
+   <button id="searchBtn" aria-label="Search library" hidden><svg><use href="#i-search"/></svg></button>
+  </div>
+  <div id="searchBar" hidden><svg><use href="#i-search"/></svg><input type="search" placeholder="Search music" id="search" aria-label="Search"><button id="closeSearch" aria-label="Close search"><svg><use href="#i-x"/></svg></button></div>
+  <div id="content" hidden></div>
+  <div id="summary" hidden></div>
+ </section>
+ <audio id="audio" preload="metadata"></audio>
+ <noscript>Enable JavaScript to organize files locally.</noscript>
+</main>
+<div id="dropHint" hidden>Drop to add music</div>
+<div id="toast" hidden role="status"></div>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+ <div id="dialogHead"><h2 id="dialogTitle"></h2><button id="close" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+ <div id="dialogBody"></div>
+</dialog>
+<input id="files" type="file" multiple accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,.oga,.opus,.aif,.aiff" hidden>
+<input id="folder" type="file" webkitdirectory multiple hidden>
+</body></html>

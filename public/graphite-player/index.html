@@ -248,6 +248,24 @@ footer nav button{min-height:34px}
 @media(max-width:510px) and (max-aspect-ratio:6/5){
  #desk:not(.focused):not(.movie) #tip{top:calc(100% + 18px)}
 }
+</style><style id="gmMusicStyles">
+#gmAddMusic{gap:8px}
+#gmAddMusic[aria-expanded="true"]{color:#846846}
+#desk.repairing #gmAddMusic,#desk.apart #gmAddMusic{visibility:hidden;pointer-events:none}
+@media(min-width:821px) and (min-height:601px){#desk.music-open #inspect,#desk.music-open #away,#desk.music-open #swapService{visibility:hidden;pointer-events:none}}
+
+#gmMusicMenu{position:fixed;inset:auto;z-index:45;padding:0;margin:0;width:min(324px,100vw - 24px);height:min(346px,100dvh - 92px);max-height:none;max-width:none;background:#faf9f6;border:1px solid #2b2b271f;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px #221d1610,0 14px 46px -12px #221d1633,0 30px 80px -34px #221d1620;color:#262624;overscroll-behavior:contain}
+#gmMusicMenu iframe{width:100%;height:100%;border:0;display:block}
+#gmMusicMenu::backdrop{background:#1f1d181f}
+#gmMusicMenu[data-full]{width:min(382px,100vw - 24px)}
+@media(min-width:1150px){#gmMusicMenu[data-full]{width:clamp(323px,calc(50vw - var(--size)*.5 - var(--pad) - 12px),395px)}}
+#gmMusicDrop{pointer-events:none;position:fixed;z-index:50;inset:12px;display:grid;place-content:center;background:#f8f7f4ed;color:#262624;font-size:21px;letter-spacing:-.04em;outline:1px solid #81735e;outline-offset:-6px;border-radius:15px}
+@media(prefers-reduced-motion:no-preference){#gmMusicMenu[open]{animation:gmMusicIn .16s ease-out}@keyframes gmMusicIn{from{opacity:0;transform:translateY(-5px)}}}
+@media(max-width:820px){#gmAddMusic{gap:5px;font-size:13px}#desk header nav{gap:clamp(8px,2vw,15px)}}
+@media(max-width:620px){#desk header>div{gap:9px}#desk header nav #shopOpen span,#desk header nav #gmAddMusic span{display:none}#desk header nav #shopOpen svg{display:block}#desk header nav{gap:8px}#desk #gmAddMusic{min-width:25px}}
+@media(max-width:460px){#desk header>div{gap:6px}#gmFilms span{display:none}#desk header #gmFilms{justify-content:center;width:22px}#desk header nav{gap:6px}}
+@media(max-width:410px){#desk header #chosen{display:none}#desk header #langLabel{gap:0;min-width:22px;justify-content:center}}
+@media(max-width:355px){#desk header>div{gap:4px}#desk header nav{gap:4px}#desk header nav button,#desk header nav #gmAddMusic{min-width:21px}#desk header #gmBack{margin-left:-9px;margin-right:-6px;width:30px}}
 </style></head>
 <body>
 <svg id="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -264,6 +282,7 @@ footer nav button{min-height:34px}
   <div><a id="gmBack" href="/goods#graphite" target="_top" aria-label="Back to Goods" title="Back to Goods"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg></a><b>Graphite</b><i></i><a id="gmFilms" href="/graphite#films" target="_top"><span>Films</span><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v15m-6-6 6 6 6-6"/></svg></a></div>
   <nav aria-label="Study tools">
    <label id="langLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4.5" ry="9.4"/><path d="M3 12h18"/></svg><span id="chosen">EN</span><select id="languages" aria-label="Language" title="Language"><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="pt">Português</option><option value="el">Ελληνικά</option></select></label>
+   <button type="button" id="gmAddMusic" title="Add music" aria-label="Add music" aria-expanded="false" aria-haspopup="dialog" aria-controls="gmMusicMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.6 12h8.8M12 7.6v8.8"/></svg><span>Add music</span></button>
    <button id="shopOpen" aria-label="Parts" title="Replacement parts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7-1 14h18L20 7ZM8.5 9V5.7a3.5 3.5 0 0 1 7 0V9"/></svg><span>Parts</span></button>
    <button id="guide" aria-label="Control guide" title="Control guide"><svg><use href="#ic-info"/></svg><span>Guide</span></button>
    <button id="focus" aria-label="Focus on the player" title="Focus on the player"><svg><use href="#ic-zoom"/></svg></button>
@@ -2711,4 +2730,4 @@ window.graphiteRepair={openLink:()=>begin(triggers[0],true),finish,get active(){
  if(target&&!document.querySelector('dialog[open]'))document.getElementById(target).click();
 })();
 </script>
-<script src="./bridge.js?v=inline-repair"></script></body></html>
+<script src="./bridge.js?v=inline-repair"></script><script src="/graphite-library/host.js"></script></body></html>
