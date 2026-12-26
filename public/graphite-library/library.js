@@ -133,7 +133,7 @@ function render(){
  requestAnimationFrameSafe(layout);
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
  const transport=icon(active()?'pause':'play',active()?'Pause':'Play',toggle);transport.id='toggle';
- $('summary').replaceChildren(transport,el('span','',count(tracks.length)+' · '+size(total(tracks))),button('Clear session',clearSession),icon('guide','Help',guide));
+ $('summary').replaceChildren(transport,el('span','',count(tracks.length)+' · '+size(total(tracks))),button('Clear session',clearSession),icon('grid','Open library',studioMenu),icon('guide','Help',guide));
  content.replaceChildren();
  if(landing)return;
  const match=s=>s.toLowerCase().includes(term);
@@ -274,7 +274,7 @@ function trackMenu(t,l){
 }
 function pick(id){if(modal.open)done();$(id).click()}
 $('filesBtn').onclick=()=>pick('files');$('folderBtn').onclick=()=>pick('folder');
-$('add').onclick=()=>{show('Add music');note('Choose files or an album folder. You can also drag music onto this page.');act('Choose files',()=>pick('files'),'song');act('Add folder',()=>pick('folder'),'folder');act('Open cartridge',()=>$('open').click(),'card')};
+$('add').onclick=()=>{show('Add music');act('Open library',studioMenu,'grid');note('Choose files or an album folder. You can also drag music onto this page.');act('Choose files',()=>pick('files'),'song');act('Add folder',()=>pick('folder'),'folder');act('Open cartridge',()=>$('open').click(),'card')};
 $('open').onclick=()=>{show('Open cartridge');miniCard();note('Insert your card in a reader. Choose a music folder or a previously exported Graphite folder to load tracks, artwork and collections into this tab.');note('Tracks will be added to this session. Nothing on the card will change.');twins(button('Choose folder',()=>pick('folder'),'pill black','folder'))};
 for(const id of ['folder','files'])$(id).onchange=e=>{
  const files=Array.from(e.target.files||[],file=>({file,path:file.webkitRelativePath||file.name}));e.target.value='';load(files);
@@ -304,7 +304,7 @@ function unique(label,source){
 function readInfo(file){return window.readAudioTags(file).catch(()=>({}))}
 async function load(files){
  if(working||!files.length)return;
- files=files.map(({file,path})=>({file,path:path.normalize('NFC')}));
+ files=files.map(({file,path,signature})=>({file,signature,path:path.normalize('NFC')}));
  const old=tracks.length,oldLists=lists.length;
  const input=files.filter(({file,path})=>file.size>0&&supported.test(file.name)&&!path.split('/').some(s=>s.startsWith('.')||s==='__MACOSX'));
  if(!input.length)return fail('No music found','Choose a folder with MP3, WAV, FLAC, M4A, AAC, OGG, Opus or AIFF files. Unzip any archive first.');
@@ -331,7 +331,7 @@ async function load(files){
   for(let i=0;i<input.length;i++){
    if(task.signal.aborted)break;
    const {file,path}=input[i],saved=details.get(path);
-   const signature=JSON.stringify([path,file.size,file.lastModified]);
+   const signature=input[i].signature||JSON.stringify([path,file.size,file.lastModified]);
    if(known.has(signature)){lookup.set(path,known.get(signature));continue}
    const meta=await readInfo(file);
    const stem=file.name.replace(supported,''),folder=path.split('/').at(-2);
@@ -462,6 +462,45 @@ $('send').onclick=()=>{
  };select.onchange=sync;sync();
  note('ZIP limit of 512 MiB and 2,000 files including artwork. Confirm free space on your card. Hardware playback is still in development.')
 };
+
+// The user chooses whether to share the current tab's tracks with the full Library.
+let libraryWindow=null;
+function studioMenu(){
+ if(!tracks.length){navigateToLibrary();return}
+ show('Open library');
+ note('Open the full Library in a new tab with this session’s tracks, artwork and collections. Files stay on this device.');
+ act('Open with my music',navigateToLibrary,'grid');
+ act('Open without these tracks',()=>navigateToLibrary(false),'forward')
+}
+function navigateToLibrary(send=true){
+ const pending=send!==false&&tracks.length;
+ const win=window.open('/library'+(pending?'#from-player':''),'_blank');
+ if(!win){notify('Allow pop-ups to open Library.');return}
+ if(host&&active()&&current)host.play(current,false);
+ done();
+ if(!pending)return;
+ libraryWindow=win;
+ setTimeout(()=>{if(libraryWindow===win){libraryWindow=null;notify('Could not connect to Library.')}},30000)
+}
+$('studioLink').onclick=studioMenu;
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin)return;
+ if(e.data?.gm==='library-ready'&&libraryWindow&&e.source===libraryWindow){
+   const signatures=new Map(tracks.map(t=>[t.file,t.signature]));
+   const entries=packageTracks(tracks).map(({path,blob})=>({path,signature:signatures.get(blob),file:new File([blob],path.split('/').pop(),{type:blob.type,lastModified:blob.lastModified||Date.now()})}));
+   e.source.postMessage({gm:'from-player',entries},e.origin);libraryWindow=null
+ }else if(e.data?.gm==='from-library'&&receiving&&e.source===top.opener&&Array.isArray(e.data.entries)){
+   receiving=false;load(e.data.entries)
+ }
+});
+let receiving=false;
+try{
+ if(host&&top.opener&&top.location.hash==='#add-music'){
+  receiving=true;top.opener.postMessage({gm:'panel-ready'},location.origin);
+  setTimeout(()=>receiving=false,30000)
+ }
+}catch{}
+
 render();
 if(host)host.connect({
   focus(){

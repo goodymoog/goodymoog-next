@@ -45,7 +45,14 @@
    if(box.open)box.close();
    if(focus)trigger.focus({preventScroll:true});
  }
- trigger.onclick=()=>box.open?hide():show();
+ // Add music goes straight to Srnd Snd. Keep the panel for local drops and playback previews.
+ trigger.removeAttribute('aria-haspopup');trigger.removeAttribute('aria-controls');
+ trigger.removeAttribute('aria-expanded');
+ trigger.onclick=e=>{
+   if(api?.busy())return;
+   if(positions.size||loaded||e.metaKey||e.ctrlKey||e.shiftKey)window.open('/srnd-snd','_blank','noopener');
+   else window.top.location.assign('/srnd-snd');
+ };
  trigger.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key))e.stopPropagation()});
  box.addEventListener('cancel',e=>{if(api?.busy())e.preventDefault()});
  box.addEventListener('close',()=>{if(box.open)return;el('desk').classList.remove('music-open');trigger.setAttribute('aria-expanded','false');api?.dismiss()});
